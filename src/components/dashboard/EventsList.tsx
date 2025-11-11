@@ -76,7 +76,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                 <CardDescription className="h-10 text-ellipsis overflow-hidden">{event.description}</CardDescription>
             </CardHeader>
             <CardContent className="py-4 border-y">
-                <div className="flex flex-col sm:flex-row gap-x-8 gap-y-2 text-sm">
+                <div className="flex flex-col sm:flex-row justify-end gap-x-8 gap-y-2 text-sm text-right">
                      <div className="flex items-center text-muted-foreground">
                         <Calendar className="ml-2 h-4 w-4" />
                         <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
