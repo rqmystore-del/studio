@@ -95,7 +95,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="text-right">
                   <FormLabel>اسم الفعالية</FormLabel>
                   <FormControl>
                     <Input placeholder="مثال: أسبوع الإرشاد الأكاديمي" {...field} />
@@ -108,7 +108,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
               control={form.control}
               name="description"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="text-right">
                   <FormLabel>وصف الفعالية</FormLabel>
                   <FormControl>
                     <Textarea placeholder="صف الفعالية والغرض منها..." {...field} />
@@ -122,7 +122,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 control={form.control}
                 name="date"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col">
+                  <FormItem className="flex flex-col text-right">
                     <FormLabel>تاريخ ووقت الفعالية</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
@@ -161,7 +161,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 control={form.control}
                 name="location"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="text-right">
                     <FormLabel>الموقع</FormLabel>
                     <FormControl>
                       <Input placeholder="مثال: مبنى 29، القاعة الرئيسية" {...field} />
@@ -172,7 +172,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
               />
             </div>
           </CardContent>
-          <CardFooter className="flex justify-end gap-2">
+          <CardFooter className="flex justify-start gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>
               إلغاء
             </Button>
