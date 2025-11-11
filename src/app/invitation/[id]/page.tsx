@@ -24,13 +24,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/Logo";
 
 function getCalendarLinks(event: Event) {
-    const formatInUTC = (date: Date, formatString: string) => {
-        return formatInTimeZone(date, formatString, { timeZone: 'UTC' });
-    };
-
-    const startTimeGoogle = formatInUTC(event.date, "yyyyMMdd'T'HHmmss'Z'");
+    const startTimeGoogle = formatInTimeZone(event.date, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
     const endTimeDate = new Date(event.date.getTime() + 2 * 60 * 60 * 1000);
-    const endTimeGoogle = formatInUTC(endTimeDate, "yyyyMMdd'T'HHmmss'Z'");
+    const endTimeGoogle = formatInTimeZone(endTimeDate, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
 
     const googleLink = new URL("https://www.google.com/calendar/render");
     googleLink.searchParams.append("action", "TEMPLATE");

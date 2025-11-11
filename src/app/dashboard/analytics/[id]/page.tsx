@@ -31,32 +31,39 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Terminal } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { useFirebase } from "@/firebase";
+import { Rsvp } from "@/lib/types";
 
 export default function AnalyticsPage() {
   const params = useParams();
   const eventId = params.id as string;
   const { event, isLoading, error } = useEvent(eventId);
+  const { user } = useFirebase();
+
+  const isOwner = useMemo(() => {
+    return user && event && event.ownerId === user.uid;
+  }, [user, event]);
 
 
   const stats = useMemo(() => {
     if (!event || !event.rsvps) return { attending: 0, declined: 0, total: 0 };
     const attending = event.rsvps.filter(
-      (r) => r.status === "ATTENDING"
+      (r: Rsvp) => r.status === "ATTENDING"
     ).length;
     const declined = event.rsvps.filter(
-      (r) => r.status === "DECLINED"
+      (r: Rsvp) => r.status === "DECLINED"
     ).length;
     return { attending, declined, total: event.rsvps.length };
   }, [event]);
 
   const attendees = useMemo(() => {
     if (!event || !event.rsvps) return [];
-    return event.rsvps.filter((r) => r.status === "ATTENDING");
+    return event.rsvps.filter((r: Rsvp) => r.status === "ATTENDING");
   }, [event]);
 
   const decliners = useMemo(() => {
     if (!event || !event.rsvps) return [];
-    return event.rsvps.filter((r) => r.status === "DECLINED");
+    return event.rsvps.filter((r: Rsvp) => r.status === "DECLINED");
   }, [event]);
 
   const handleExport = () => {
@@ -105,12 +112,29 @@ export default function AnalyticsPage() {
     )
  }
 
-  if (!event) {
+ if (!event) {
     return (
       <div className="text-center">
         <h1 className="text-2xl font-bold">لم يتم العثور على الفعالية</h1>
         <p className="text-muted-foreground">
           قد يكون قد تم حذف الفعالية أو أن الرابط غير صحيح.
+        </p>
+        <Button asChild className="mt-4">
+            <Link href="/dashboard">
+                <ArrowRight className="ml-2 h-4 w-4" />
+                العودة للوحة التحكم
+            </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  if (!isOwner) {
+     return (
+      <div className="text-center">
+        <h1 className="text-2xl font-bold">غير مصرح لك بالوصول</h1>
+        <p className="text-muted-foreground">
+          أنت لا تملك الصلاحية لعرض إحصائيات هذه الفعالية.
         </p>
         <Button asChild className="mt-4">
             <Link href="/dashboard">

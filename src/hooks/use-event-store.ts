@@ -13,9 +13,9 @@ import {
   Timestamp,
   Firestore,
 } from 'firebase/firestore';
-import { useFirebase } from '@/firebase/provider';
+import { useFirebase, useMemoFirebase } from '@/firebase/provider';
 import type { Event, EventDocument, Rsvp } from '@/lib/types';
-import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 
 export function useEvents(userId?: string | null) {
   const { firestore, user, isUserLoading } = useFirebase();
@@ -23,22 +23,21 @@ export function useEvents(userId?: string | null) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const eventsCollectionRef = useMemo(() => firestore ? collection(firestore, 'events') : null, [firestore]);
+  const eventsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
 
   useEffect(() => {
-    if (!firestore || isUserLoading) {
-      return;
-    }
-    
-    // Public query for all events
-    const q = eventsCollectionRef ? query(eventsCollectionRef) : null;
-
-    if (!q) {
-      setIsLoading(false);
+    if (isUserLoading || !eventsCollectionRef) {
+      // Wait until user state is resolved and firestore is available
       return;
     }
     
     setIsLoading(true);
+
+    // If a userId is provided, filter events by ownerId. Otherwise, fetch all events (for public views).
+    // Note: For production, you might want to restrict this public fetch.
+    const q = userId 
+      ? query(eventsCollectionRef, where("ownerId", "==", userId))
+      : query(eventsCollectionRef);
 
     const unsubscribe = onSnapshot(
       q,
@@ -49,7 +48,7 @@ export function useEvents(userId?: string | null) {
             ...data,
             id: doc.id,
             date: data.date.toDate(), // Convert Firestore Timestamp to JS Date
-            rsvps: [], // RSVPs will be loaded separately
+            rsvps: [], // RSVPs will be loaded separately or on-demand
           };
         });
         setEvents(eventsData);
@@ -63,7 +62,7 @@ export function useEvents(userId?: string | null) {
     );
 
     return () => unsubscribe();
-  }, [firestore, isUserLoading, eventsCollectionRef]);
+  }, [firestore, user, isUserLoading, userId, eventsCollectionRef]);
 
   return { events, isLoading, error, firestore, user };
 }
@@ -75,8 +74,8 @@ export function useEvent(eventId: string) {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 
-    const eventDocRef = useMemo(() => firestore && eventId ? doc(firestore, 'events', eventId) : null, [firestore, eventId]);
-    const rsvpsCollectionRef = useMemo(() => firestore && eventId ? collection(firestore, 'events', eventId, 'rsvps') : null, [firestore, eventId]);
+    const eventDocRef = useMemoFirebase(() => firestore && eventId ? doc(firestore, 'events', eventId) : null, [firestore, eventId]);
+    const rsvpsCollectionRef = useMemoFirebase(() => firestore && eventId ? collection(firestore, 'events', eventId, 'invitees') : null, [firestore, eventId]);
 
     useEffect(() => {
         if (!eventDocRef) {
@@ -96,7 +95,6 @@ export function useEvent(eventId: string) {
             } else {
                 setEvent(null);
             }
-            // We set loading to false after rsvps are loaded
         }, err => {
             console.error("Error fetching event:", err);
             setError(err);
@@ -169,7 +167,7 @@ export const deleteEvent = (firestore: Firestore, eventId: string) => {
 
 export const addRsvp = (firestore: Firestore, eventId: string, rsvpData: Omit<Rsvp, 'id' | 'eventId'>) => {
     if (!firestore) throw new Error("Firestore is not initialized");
-    const rsvpsCollection = collection(firestore, 'events', eventId, 'rsvps');
+    const rsvpsCollection = collection(firestore, 'events', eventId, 'invitees');
     const newRsvp = {
       ...rsvpData,
       eventId: eventId,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreateEventForm } from "@/components/dashboard/CreateEventForm";
 import { EventsList } from "@/components/dashboard/EventsList";
@@ -10,12 +10,21 @@ import type { Event } from "@/lib/types";
 import { useFirebase } from "@/firebase";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 
 export default function DashboardPage() {
-  const { user } = useFirebase();
-  const { events, isLoading, error } = useEvents(user?.uid);
+  const { user, auth, isUserLoading } = useFirebase();
+  const { events, isLoading: areEventsLoading, error } = useEvents(user?.uid);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [activeTab, setActiveTab] = useState("events");
+
+  useEffect(() => {
+    // For demo purposes, sign in user anonymously if not already signed in.
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [isUserLoading, user, auth]);
+
 
   const handleEdit = (event: Event) => {
     setEditingEvent(event);
@@ -32,7 +41,7 @@ export default function DashboardPage() {
     setActiveTab("events");
   }
 
-  if (isLoading) {
+  if (areEventsLoading || isUserLoading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-10 w-48" />

@@ -12,46 +12,43 @@
  * - /events/{eventId}/invitees/{inviteeId}: Stores invitee information for each event.
  *
  * Key Security Decisions:
- * - Events are considered public, with open read access. Write access to events
- *   is open to facilitate rapid prototyping. Production implementations should
- *   restrict event creation/modification.
+ * - Events have public read access, but writes are restricted to authenticated users.
+ * - An event can only be modified or deleted by its owner.
  * - Invitees are strictly managed within the context of their parent event.
  *   Access to invitee data is limited.
  * - Denormalization is used to ensure Authorization Independence, avoiding costly
- *   `get()` calls in the security rules. Specifically, the `eventId` is copied
- *   into each `invitees` document.
+ *   `get()` calls in the security rules.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Grants open read access to events. Write access is open.
+     * @description Grants open read access to events. Write access is restricted.
      * @path /events/{eventId}
-     * @allow get, list: Any user can read event data.
-     * @allow create, update, delete: Any user can create, update, or delete events.
-     * @deny create, update, delete: Never. This is open for prototyping.
-     * @principle Allows public read access to events. Write access is open.
      */
     match /events/{eventId} {
+      // Anyone can read event data.
       allow get, list: if true;
-      allow create, update, delete: if true;
+
+      // Only authenticated users can create events, and they must be the owner.
+      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+
+      // Only the event owner can update or delete it.
+      allow update, delete: if request.auth != null && get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid;
     }
 
     /**
-     * @description Manages invitees for a specific event. Access is restricted.
+     * @description Manages invitees for a specific event.
      * @path /events/{eventId}/invitees/{inviteeId}
-     * @allow get: No one can read a invitee without authorization.
-     * @allow list: No one can list invitees without authorization.
-     * @allow create: Allow creation of invitee if eventId matches path
-     * @allow update: No one can update invitee without authorization.
-     * @allow delete: No one can delete invitee without authorization.
-     * @principle Enforces Authorization Independence by validating eventId.
      */
     match /events/{eventId}/invitees/{inviteeId} {
-      allow get, list: if false;
+      // Creating an RSVP (invitee record) is public, but must match the event path.
       allow create: if request.resource.data.eventId == eventId;
-      allow update, delete: if false;
+
+      // Reading, updating, or deleting specific invitee records is restricted.
+      // Only the event owner can manage the invitee list.
+      allow get, list, update, delete: if request.auth != null && get(/databases/$(database)/documents/events/$(eventId)).data.ownerId == request.auth.uid;
     }
   }
 }
