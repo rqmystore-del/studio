@@ -12,7 +12,8 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFirebase } from "@/firebase";
 import { deleteEvent } from "@/hooks/use-event-store";
@@ -53,11 +54,9 @@ export function EventsList({ events, onEdit }: EventsListProps) {
   if (events.length === 0) {
     return (
         <Card className="mt-4">
-            <CardHeader>
-                <CardTitle className="text-right">لا توجد فعاليات حالية</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground text-right">
+            <CardContent className="p-6 text-center text-muted-foreground">
+                <h3 className="text-xl font-semibold mb-2">لا توجد فعاليات حالية</h3>
+                <p>
                     قم بإنشاء فعالية جديدة من تبويب "إنشاء/تعديل فعالية" للبدء.
                 </p>
             </CardContent>
@@ -67,101 +66,76 @@ export function EventsList({ events, onEdit }: EventsListProps) {
 
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-1 gap-6 mt-4">
+      <div className="space-y-4 mt-4">
         {events.map((event) => (
-          <Card key={event.id} className="flex flex-col">
-            <CardHeader>
-              <CardTitle className="text-right leading-tight">{event.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex-grow space-y-3">
-              <div className="flex items-center text-sm text-muted-foreground">
-                <Calendar className="ml-2 h-4 w-4" />
-                <span>{format(new Date(event.date), "d MMMM yyyy", { locale: ar })}</span>
+          <Card key={event.id} className="overflow-hidden">
+            <div className="flex">
+              {/* Event Info Section */}
+              <div className="flex-grow p-6">
+                <h3 className="text-xl font-bold mb-2 text-primary">{event.name}</h3>
+                <p className="text-sm text-muted-foreground mb-4 h-10 overflow-hidden">
+                  {event.description}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-x-6 gap-y-2 text-sm text-foreground">
+                  <div className="flex items-center">
+                    <Calendar className="ml-2 h-4 w-4 text-muted-foreground" />
+                    <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <MapPin className="ml-2 h-4 w-4 text-muted-foreground" />
+                    <span>{event.location}</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center text-sm text-muted-foreground">
-                <MapPin className="ml-2 h-4 w-4" />
-                <span>{event.location}</span>
-              </div>
-            </CardContent>
-            <CardFooter className="bg-muted/50 p-2 flex justify-around">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!user || user.uid !== event.ownerId}>
-                    <Pencil className="h-5 w-5 text-blue-500" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>تعديل</p>
-                </TooltipContent>
-              </Tooltip>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button asChild variant="ghost" size="icon">
-                    <Link href={`/invitation/${event.id}`} target="_blank" rel="noopener noreferrer">
-                      <Eye className="h-5 w-5 text-gray-500" />
+              <Separator orientation="vertical" className="h-auto" />
+
+              {/* Actions Section */}
+              <div className="bg-muted/30 p-4 flex flex-col justify-center items-center gap-2 w-48">
+                <h4 className="text-sm font-semibold mb-2 text-muted-foreground">الإجراءات</h4>
+                
+                <Button variant="ghost" className="w-full justify-start" onClick={() => onEdit(event)} disabled={!user || user.uid !== event.ownerId}>
+                    <Pencil className="ml-2 h-4 w-4 text-blue-500" />
+                    <span>تعديل</span>
+                </Button>
+
+                <Button asChild variant="ghost" className="w-full justify-start">
+                    <Link href={`/dashboard/analytics/${event.id}`}>
+                        <BarChart2 className="ml-2 h-4 w-4 text-green-500" />
+                        <span>الإحصائيات</span>
                     </Link>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>عرض الدعوة</p>
-                </TooltipContent>
-              </Tooltip>
+                </Button>
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" onClick={() => handleCopyLink(event.id)}>
-                    <Copy className="h-5 w-5 text-gray-500" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>نسخ الرابط</p>
-                </TooltipContent>
-              </Tooltip>
-              
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button asChild variant="ghost" size="icon">
-                        <Link href={`/dashboard/analytics/${event.id}`}>
-                            <BarChart2 className="h-5 w-5 text-green-500" />
-                        </Link>
+                <Button variant="ghost" className="w-full justify-start" onClick={() => handleCopyLink(event.id)}>
+                    <Copy className="ml-2 h-4 w-4" />
+                    <span>نسخ الرابط</span>
+                </Button>
+
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive" disabled={!user || user.uid !== event.ownerId}>
+                      <Trash2 className="ml-2 h-4 w-4" />
+                      <span>حذف</span>
                     </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>عرض الإحصائيات</p>
-                </TooltipContent>
-              </Tooltip>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>هل أنت متأكد تماماً؟</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        هذا الإجراء لا يمكن التراجع عنه. سيؤدي هذا إلى حذف الفعالية وجميع بيانات الحضور المرتبطة بها بشكل دائم.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        نعم، قم بالحذف
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
 
-              <AlertDialog>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" disabled={!user || user.uid !== event.ownerId}>
-                        <Trash2 className="h-5 w-5 text-destructive" />
-                      </Button>
-                    </AlertDialogTrigger>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>حذف</p>
-                  </TooltipContent>
-                </Tooltip>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>هل أنت متأكد تماماً؟</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      هذا الإجراء لا يمكن التراجع عنه. سيؤدي هذا إلى حذف الفعالية وجميع بيانات الحضور المرتبطة بها بشكل دائم.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>إلغاء</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                      نعم، قم بالحذف
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-
-            </CardFooter>
+              </div>
+            </div>
           </Card>
         ))}
       </div>
