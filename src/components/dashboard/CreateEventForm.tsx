@@ -23,7 +23,6 @@ import { CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useEventStore } from "@/hooks/use-event-store";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -35,9 +34,6 @@ const formSchema = z.object({
   description: z.string().min(10, { message: "الوصف يجب أن يكون 10 أحرف على الأقل." }),
   date: z.date({ required_error: "تاريخ الفعالية مطلوب." }),
   location: z.string().min(3, { message: "الموقع يجب أن يكون 3 أحرف على الأقل." }),
-  recurrence: z.enum(["none", "weekly", "monthly"], {
-    required_error: "يجب تحديد نوع التكرار.",
-  }),
 });
 
 type CreateEventFormProps = {
@@ -56,7 +52,6 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
       name: "",
       description: "",
       location: "",
-      recurrence: "none",
     },
   });
 
@@ -67,10 +62,9 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
         description: eventToEdit.description,
         date: new Date(eventToEdit.date),
         location: eventToEdit.location,
-        recurrence: eventToEdit.recurrence,
       });
     } else {
-      form.reset({ name: "", description: "", location: "", recurrence: "none", date: undefined });
+      form.reset({ name: "", description: "", location: "", date: undefined });
     }
   }, [eventToEdit, form]);
 
@@ -177,42 +171,6 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="recurrence"
-              render={({ field }) => (
-                <FormItem className="space-y-3">
-                  <FormLabel>تكرار الفعالية</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-6 md:space-x-reverse"
-                    >
-                      <FormItem className="flex items-center space-x-2 space-x-reverse">
-                        <FormControl>
-                          <RadioGroupItem value="none" />
-                        </FormControl>
-                        <FormLabel className="font-normal">لا يتكرر</FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-2 space-x-reverse">
-                        <FormControl>
-                          <RadioGroupItem value="weekly" />
-                        </FormControl>
-                        <FormLabel className="font-normal">أسبوعي</FormLabel>
-                      </FormItem>
-                      <FormItem className="flex items-center space-x-2 space-x-reverse">
-                        <FormControl>
-                          <RadioGroupItem value="monthly" />
-                        </FormControl>
-                        <FormLabel className="font-normal">شهري</FormLabel>
-                      </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </CardContent>
           <CardFooter className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>

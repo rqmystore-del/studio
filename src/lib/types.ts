@@ -14,6 +14,5 @@ export type Event = {
   description: string;
   date: Date;
   location: string;
-  recurrence: 'none' | 'weekly' | 'monthly';
   rsvps: Rsvp[];
 };
