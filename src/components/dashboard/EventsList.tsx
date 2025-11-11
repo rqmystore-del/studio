@@ -27,7 +27,7 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button";
-import { BarChart2, Calendar, Copy, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { BarChart2, Copy, MoreVertical, Pencil, Trash2, Eye } from "lucide-react";
 import { format } from "date-fns";
 import type { Event } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
@@ -104,6 +104,12 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                                 <Pencil className="ml-2 h-4 w-4" />
                                 <span>تعديل</span>
                             </DropdownMenuItem>
+                             <Link href={`/invitation/${event.id}`} target="_blank" rel="noopener noreferrer">
+                                <DropdownMenuItem>
+                                    <Eye className="ml-2 h-4 w-4" />
+                                    <span>عرض الدعوة</span>
+                                </DropdownMenuItem>
+                            </Link>
                             <DropdownMenuItem onClick={() => handleCopyLink(event.id)}>
                                 <Copy className="ml-2 h-4 w-4" />
                                 <span>نسخ رابط الدعوة</span>
