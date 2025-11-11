@@ -70,7 +70,6 @@ export function useEvents(userId?: string | null) {
 export function useEvent(eventId: string) {
     const { firestore } = useFirebase();
     const [event, setEvent] = useState<Event | null>(null);
-    const [rsvps, setRsvps] = useState<Rsvp[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
 
@@ -86,15 +85,18 @@ export function useEvent(eventId: string) {
         const unsubscribeEvent = onSnapshot(eventDocRef, (doc) => {
             if (doc.exists()) {
                 const data = doc.data() as EventDocument;
+                // Initially set event without RSVPs
                 setEvent({
                     ...data,
                     id: doc.id,
                     date: data.date.toDate(),
-                    rsvps: rsvps, // We'll combine this later
+                    rsvps: [], 
                 });
             } else {
                 setEvent(null);
+                setIsLoading(false);
             }
+            // We don't set isLoading to false here, we wait for RSVPs
         }, err => {
             console.error("Error fetching event:", err);
             setError(err);
@@ -103,16 +105,24 @@ export function useEvent(eventId: string) {
 
         return () => unsubscribeEvent();
 
-    }, [eventDocRef, rsvps]); // Rerun when rsvps change
+    }, [eventDocRef]);
 
     useEffect(() => {
         if (!rsvpsCollectionRef) {
-            setIsLoading(false);
+            // If there's no event, no need to fetch RSVPs
+            if(!event) setIsLoading(false);
             return;
         }
+
         const unsubscribeRsvps = onSnapshot(rsvpsCollectionRef, (snapshot) => {
             const rsvpData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Rsvp));
-            setRsvps(rsvpData);
+            
+            // Update the event state with the new RSVPs
+            setEvent(prevEvent => {
+                if (!prevEvent) return null;
+                return { ...prevEvent, rsvps: rsvpData };
+            });
+
             setIsLoading(false); // Now we are fully loaded
         }, err => {
             console.error("Error fetching RSVPs:", err);
@@ -121,16 +131,9 @@ export function useEvent(eventId: string) {
         });
 
         return () => unsubscribeRsvps();
-    }, [rsvpsCollectionRef]);
+    }, [rsvpsCollectionRef, event]); // Rerun when event is loaded
 
-    // Combine event and rsvps
-    const combinedEvent = useMemo(() => {
-        if (!event) return null;
-        return { ...event, rsvps };
-    }, [event, rsvps]);
-
-
-    return { event: combinedEvent, isLoading, error, firestore };
+    return { event, isLoading, error, firestore };
 }
 
 
