@@ -70,7 +70,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
         {events.map((event) => {
           const isOwner = user?.uid === event.ownerId;
           return (
-          <Card key={event.id} className="flex flex-col">
+          <Card key={event.id} className="flex flex-col text-left">
             <CardHeader>
                 <CardTitle className="text-xl font-bold text-primary">{event.name}</CardTitle>
                 <CardDescription className="h-10 text-ellipsis overflow-hidden">{event.description}</CardDescription>
@@ -78,16 +78,16 @@ export function EventsList({ events, onEdit }: EventsListProps) {
             <CardContent className="py-4 border-y">
                 <div className="flex flex-col sm:flex-row gap-x-8 gap-y-2 text-sm">
                      <div className="flex items-center text-muted-foreground">
-                        <Calendar className="ml-2 h-4 w-4" />
+                        <Calendar className="mr-2 h-4 w-4" />
                         <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
                     </div>
                     <div className="flex items-center text-muted-foreground">
-                        <MapPin className="ml-2 h-4 w-4" />
+                        <MapPin className="mr-2 h-4 w-4" />
                         <span>{event.location}</span>
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="p-2 bg-muted/50 flex justify-start gap-1">
+            <CardFooter className="p-2 bg-muted/50 flex justify-end gap-1">
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!isOwner} aria-label="تعديل">
