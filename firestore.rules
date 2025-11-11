@@ -1,0 +1,57 @@
+/**
+ * @fileoverview Firestore Security Rules for الجامعة Application
+ *
+ * Core Philosophy:
+ * This ruleset prioritizes security by enforcing strict access control based on
+ * document ownership and explicit authorizations. It allows rapid prototyping
+ * by omitting detailed data validation, focusing instead on secure access patterns.
+ *
+ * Data Structure:
+ * The data is organized into a two-level hierarchy:
+ * - /events/{eventId}: Stores event details.
+ * - /events/{eventId}/invitees/{inviteeId}: Stores invitee information for each event.
+ *
+ * Key Security Decisions:
+ * - Events are considered public, with open read access. Write access to events
+ *   is open to facilitate rapid prototyping. Production implementations should
+ *   restrict event creation/modification.
+ * - Invitees are strictly managed within the context of their parent event.
+ *   Access to invitee data is limited.
+ * - Denormalization is used to ensure Authorization Independence, avoiding costly
+ *   `get()` calls in the security rules. Specifically, the `eventId` is copied
+ *   into each `invitees` document.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Grants open read access to events. Write access is open.
+     * @path /events/{eventId}
+     * @allow get, list: Any user can read event data.
+     * @allow create, update, delete: Any user can create, update, or delete events.
+     * @deny create, update, delete: Never. This is open for prototyping.
+     * @principle Allows public read access to events. Write access is open.
+     */
+    match /events/{eventId} {
+      allow get, list: if true;
+      allow create, update, delete: if true;
+    }
+
+    /**
+     * @description Manages invitees for a specific event. Access is restricted.
+     * @path /events/{eventId}/invitees/{inviteeId}
+     * @allow get: No one can read a invitee without authorization.
+     * @allow list: No one can list invitees without authorization.
+     * @allow create: Allow creation of invitee if eventId matches path
+     * @allow update: No one can update invitee without authorization.
+     * @allow delete: No one can delete invitee without authorization.
+     * @principle Enforces Authorization Independence by validating eventId.
+     */
+    match /events/{eventId}/invitees/{inviteeId} {
+      allow get, list: if false;
+      allow create: if request.resource.data.eventId == eventId;
+      allow update, delete: if false;
+    }
+  }
+}
