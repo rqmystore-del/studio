@@ -20,7 +20,7 @@ export default function Home() {
         يمكنك الدخول كـ "مسؤول تجريبي" للوصول إلى لوحة التحكم واستكشاف الميزات.
       </p>
       <Button asChild className="text-lg" size="lg">
-        <Link href="/dashboard">
+        <Link href="/login">
           الدخول إلى لوحة التحكم
           <ArrowLeft className="mr-2 h-5 w-5" />
         </Link>

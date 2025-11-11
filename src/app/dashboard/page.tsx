@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CreateEventForm } from "@/components/dashboard/CreateEventForm";
 import { EventsList } from "@/components/dashboard/EventsList";
@@ -10,21 +11,20 @@ import type { Event } from "@/lib/types";
 import { useFirebase } from "@/firebase";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Terminal } from "lucide-react";
-import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 
 export default function DashboardPage() {
-  const { user, auth, isUserLoading } = useFirebase();
+  const { user, isUserLoading } = useFirebase();
+  const router = useRouter();
   const { events, isLoading: areEventsLoading, error } = useEvents(user?.uid);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [activeTab, setActiveTab] = useState("events");
 
   useEffect(() => {
-    // For demo purposes, sign in user anonymously if not already signed in.
+    // If user is not loading and is not logged in, redirect to login page.
     if (!isUserLoading && !user) {
-      initiateAnonymousSignIn(auth);
+      router.push('/login');
     }
-  }, [isUserLoading, user, auth]);
-
+  }, [isUserLoading, user, router]);
 
   const handleEdit = (event: Event) => {
     setEditingEvent(event);
@@ -40,12 +40,28 @@ export default function DashboardPage() {
     setEditingEvent(null);
     setActiveTab("events");
   }
-
-  if (areEventsLoading || isUserLoading) {
+  
+  // Show skeleton loader while checking for user or loading events
+  if (isUserLoading || areEventsLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-48" />
+        <div className="flex items-center justify-between">
+           <Skeleton className="h-10 w-48" />
+        </div>
+        <div className="w-full flex justify-end">
+            <Skeleton className="h-10 w-full md:w-[400px]" />
+        </div>
         <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  // Once loading is complete, if there's still no user, show nothing (or a message)
+  // as the redirect will be happening.
+  if (!user) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <p>جاري إعادة توجيهك لتسجيل الدخول...</p>
       </div>
     );
   }

@@ -1,11 +1,25 @@
+
+'use client';
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { Button } from "@/components/ui/button";
+import { useFirebase } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { auth } = useFirebase();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await auth.signOut();
+    router.push('/login');
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b bg-background px-4 md:px-6">
@@ -18,7 +32,10 @@ export default function DashboardLayout({
             لوحة تحكم الفعاليات
           </span>
         </Link>
-        {/* You can add more nav items here if needed */}
+        <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOut className="ml-2 h-4 w-4" />
+            تسجيل الخروج
+        </Button>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         {children}
