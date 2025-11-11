@@ -33,15 +33,17 @@ import type { Event } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { useFirebase } from "@/firebase";
+import { deleteEvent } from "@/hooks/use-event-store";
 
 type EventsListProps = {
   events: Event[];
-  onDelete: (id: string) => void;
   onEdit: (event: Event) => void;
 };
 
-export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
+export function EventsList({ events, onEdit }: EventsListProps) {
   const { toast } = useToast();
+  const { firestore, user } = useFirebase();
 
   const handleCopyLink = (eventId: string) => {
     const url = `${window.location.origin}/invitation/${eventId}`;
@@ -50,6 +52,15 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
       title: "تم نسخ الرابط",
       description: "يمكنك الآن مشاركة رابط الدعوة.",
     });
+  };
+
+  const handleDelete = (eventId: string) => {
+    if (!firestore || !user) {
+        toast({ variant: "destructive", title: "خطأ", description: "يجب أن تكون مسجلاً للدخول لحذف فعالية." });
+        return;
+    }
+    deleteEvent(firestore, eventId);
+    toast({ title: "تم حذف الفعالية بنجاح" });
   };
 
   if (events.length === 0) {
@@ -77,20 +88,20 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <Table>
                 <TableHeader>
                     <TableRow>
+                    <TableHead className="text-right">اسم الفعالية</TableHead>
                     <TableHead className="text-right">التاريخ</TableHead>
                     <TableHead className="text-right">الموقع</TableHead>
-                    <TableHead className="text-right">اسم الفعالية</TableHead>
                     <TableHead className="text-center">إجراءات</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {events.map((event) => (
                     <TableRow key={event.id}>
+                        <TableCell className="text-right font-medium">{event.name}</TableCell>
                         <TableCell className="text-right text-muted-foreground">
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
                         <TableCell className="text-right text-muted-foreground">{event.location}</TableCell>
-                        <TableCell className="text-right font-medium">{event.name}</TableCell>
                         <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -100,7 +111,7 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => onEdit(event)}>
+                            <DropdownMenuItem onClick={() => onEdit(event)} disabled={!user || user.uid !== event.ownerId}>
                                 <Pencil className="ml-2 h-4 w-4" />
                                 <span>تعديل</span>
                             </DropdownMenuItem>
@@ -123,7 +134,11 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                             <DropdownMenuSeparator />
                             <AlertDialog>
                                 <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:text-destructive">
+                                    <DropdownMenuItem 
+                                        onSelect={(e) => e.preventDefault()} 
+                                        className="text-destructive focus:text-destructive"
+                                        disabled={!user || user.uid !== event.ownerId}
+                                    >
                                         <Trash2 className="ml-2 h-4 w-4" />
                                         <span>حذف</span>
                                     </DropdownMenuItem>
@@ -137,7 +152,7 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
                                     <AlertDialogCancel>إلغاء</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => onDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                    <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                                         نعم، قم بالحذف
                                     </AlertDialogAction>
                                     </AlertDialogFooter>

@@ -1,95 +1,182 @@
-"use client"
+'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { Event, Rsvp } from '@/lib/types';
-import { initialEvents } from '@/lib/data';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  collection,
+  query,
+  where,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  Timestamp,
+  Firestore,
+} from 'firebase/firestore';
+import { useFirebase } from '@/firebase/provider';
+import type { Event, EventDocument, Rsvp } from '@/lib/types';
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 
-const STORE_KEY = 'kau-events-store';
-
-function parseStoredEvents(storedData: string): Event[] {
-  try {
-    const parsed = JSON.parse(storedData);
-    return parsed.map((event: any) => ({
-      ...event,
-      date: new Date(event.date),
-      rsvps: event.rsvps || [],
-    }));
-  } catch {
-    return [];
-  }
-}
-
-export function useEventStore() {
+export function useEvents(userId?: string | null) {
+  const { firestore, user, isUserLoading } = useFirebase();
   const [events, setEvents] = useState<Event[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const eventsCollectionRef = useMemo(() => firestore ? collection(firestore, 'events') : null, [firestore]);
 
   useEffect(() => {
-    const storedData = localStorage.getItem(STORE_KEY);
-    if (storedData) {
-      setEvents(parseStoredEvents(storedData));
-    } else {
-      localStorage.setItem(STORE_KEY, JSON.stringify(initialEvents));
-      setEvents(initialEvents);
+    if (!firestore || isUserLoading) {
+      return;
     }
-    setIsLoaded(true);
-  }, []);
+    
+    // Public query for all events
+    const q = eventsCollectionRef ? query(eventsCollectionRef) : null;
 
-  const updateStorage = useCallback((updatedEvents: Event[]) => {
-    setEvents(updatedEvents);
-    localStorage.setItem(STORE_KEY, JSON.stringify(updatedEvents));
-  }, []);
+    if (!q) {
+      setIsLoading(false);
+      return;
+    }
+    
+    setIsLoading(true);
 
-  const addEvent = useCallback((newEvent: Omit<Event, 'id' | 'rsvps'>) => {
-    const eventWithId: Event = {
-      ...newEvent,
-      id: `evt-${Date.now()}`,
-      rsvps: [],
-    };
-    const updatedEvents = [...events, eventWithId];
-    updateStorage(updatedEvents);
-  }, [events, updateStorage]);
-
-  const updateEvent = useCallback((updatedEvent: Event) => {
-    const updatedEvents = events.map(event => 
-      event.id === updatedEvent.id ? updatedEvent : event
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const eventsData = snapshot.docs.map((doc) => {
+          const data = doc.data() as EventDocument;
+          return {
+            ...data,
+            id: doc.id,
+            date: data.date.toDate(), // Convert Firestore Timestamp to JS Date
+            rsvps: [], // RSVPs will be loaded separately
+          };
+        });
+        setEvents(eventsData);
+        setIsLoading(false);
+      },
+      (err) => {
+        console.error('Error fetching events:', err);
+        setError(err);
+        setIsLoading(false);
+      }
     );
-    updateStorage(updatedEvents);
-  }, [events, updateStorage]);
 
-  const deleteEvent = useCallback((eventId: string) => {
-    const updatedEvents = events.filter(event => event.id !== eventId);
-    updateStorage(updatedEvents);
-  }, [events, updateStorage]);
+    return () => unsubscribe();
+  }, [firestore, isUserLoading, eventsCollectionRef]);
 
-  const addRsvp = useCallback((eventId: string, rsvp: Omit<Rsvp, 'id' | 'eventId'>) => {
-    const rsvpWithId: Rsvp = {
-      ...rsvp,
-      id: `rsvp-${Date.now()}`,
+  return { events, isLoading, error, firestore, user };
+}
+
+export function useEvent(eventId: string) {
+    const { firestore } = useFirebase();
+    const [event, setEvent] = useState<Event | null>(null);
+    const [rsvps, setRsvps] = useState<Rsvp[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
+
+    const eventDocRef = useMemo(() => firestore && eventId ? doc(firestore, 'events', eventId) : null, [firestore, eventId]);
+    const rsvpsCollectionRef = useMemo(() => firestore && eventId ? collection(firestore, 'events', eventId, 'rsvps') : null, [firestore, eventId]);
+
+    useEffect(() => {
+        if (!eventDocRef) {
+            setIsLoading(false);
+            return;
+        }
+        setIsLoading(true);
+        const unsubscribeEvent = onSnapshot(eventDocRef, (doc) => {
+            if (doc.exists()) {
+                const data = doc.data() as EventDocument;
+                setEvent({
+                    ...data,
+                    id: doc.id,
+                    date: data.date.toDate(),
+                    rsvps: rsvps, // We'll combine this later
+                });
+            } else {
+                setEvent(null);
+            }
+            // We set loading to false after rsvps are loaded
+        }, err => {
+            console.error("Error fetching event:", err);
+            setError(err);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribeEvent();
+
+    }, [eventDocRef, rsvps]); // Rerun when rsvps change
+
+    useEffect(() => {
+        if (!rsvpsCollectionRef) {
+            setIsLoading(false);
+            return;
+        }
+        const unsubscribeRsvps = onSnapshot(rsvpsCollectionRef, (snapshot) => {
+            const rsvpData = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as Rsvp));
+            setRsvps(rsvpData);
+            setIsLoading(false); // Now we are fully loaded
+        }, err => {
+            console.error("Error fetching RSVPs:", err);
+            setError(err);
+            setIsLoading(false);
+        });
+
+        return () => unsubscribeRsvps();
+    }, [rsvpsCollectionRef]);
+
+    // Combine event and rsvps
+    const combinedEvent = useMemo(() => {
+        if (!event) return null;
+        return { ...event, rsvps };
+    }, [event, rsvps]);
+
+
+    return { event: combinedEvent, isLoading, error, firestore };
+}
+
+
+export const addEvent = (firestore: Firestore, userId: string, eventData: Omit<Event, 'id' | 'rsvps' | 'ownerId' | 'date'> & { date: Date }) => {
+    if (!firestore) throw new Error("Firestore is not initialized");
+    const eventsCollection = collection(firestore, 'events');
+    const newEvent: EventDocument = {
+        ...eventData,
+        date: Timestamp.fromDate(eventData.date),
+        ownerId: userId,
+    };
+    return addDocumentNonBlocking(eventsCollection, newEvent);
+};
+
+export const updateEvent = (firestore: Firestore, eventId: string, eventData: Partial<Omit<Event, 'id' | 'rsvps'>>) => {
+    if (!firestore) throw new Error("Firestore is not initialized");
+    const eventDoc = doc(firestore, 'events', eventId);
+    
+    // If date is a JS Date, convert it to a Firestore Timestamp
+    const dataToUpdate: any = { ...eventData };
+    if (eventData.date) {
+        dataToUpdate.date = Timestamp.fromDate(eventData.date);
+    }
+    
+    return updateDocumentNonBlocking(eventDoc, dataToUpdate);
+};
+
+export const deleteEvent = (firestore: Firestore, eventId: string) => {
+    if (!firestore) throw new Error("Firestore is not initialized");
+    const eventDoc = doc(firestore, 'events', eventId);
+    // Note: This doesn't delete subcollections like rsvps. A cloud function would be needed for that.
+    return deleteDocumentNonBlocking(eventDoc);
+};
+
+export const addRsvp = (firestore: Firestore, eventId: string, rsvpData: Omit<Rsvp, 'id' | 'eventId'>) => {
+    if (!firestore) throw new Error("Firestore is not initialized");
+    const rsvpsCollection = collection(firestore, 'events', eventId, 'rsvps');
+    const newRsvp = {
+      ...rsvpData,
       eventId: eventId,
     };
-    const updatedEvents = events.map(event => {
-      if (event.id === eventId) {
-        return {
-          ...event,
-          rsvps: [...event.rsvps, rsvpWithId],
-        };
-      }
-      return event;
-    });
-    updateStorage(updatedEvents);
-  }, [events, updateStorage]);
+    return addDocumentNonBlocking(rsvpsCollection, newRsvp);
+};
 
-  const getEventById = useCallback((eventId: string) => {
+export const getEventById = (events: Event[], eventId: string) => {
     return events.find(event => event.id === eventId);
-  }, [events]);
-
-  return {
-    events,
-    isLoaded,
-    addEvent,
-    updateEvent,
-    deleteEvent,
-    addRsvp,
-    getEventById,
-  };
-}
+};

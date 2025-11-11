@@ -23,11 +23,12 @@ import { CalendarIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Textarea } from "@/components/ui/textarea";
-import { useEventStore } from "@/hooks/use-event-store";
+import { addEvent, updateEvent } from "@/hooks/use-event-store";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import type { Event } from "@/lib/types";
 import { useEffect } from "react";
+import { useFirebase } from "@/firebase";
 
 const formSchema = z.object({
   name: z.string().min(3, { message: "اسم الفعالية يجب أن يكون 3 أحرف على الأقل." }),
@@ -44,7 +45,7 @@ type CreateEventFormProps = {
 };
 
 export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateEventFormProps) {
-  const { addEvent, updateEvent } = useEventStore();
+  const { firestore, user } = useFirebase();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -72,11 +73,16 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
   }, [eventToEdit, form]);
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
+    if (!firestore || !user) {
+        toast({ variant: "destructive", title: "خطأ", description: "يجب أن تكون مسجلاً للدخول لتنفيذ هذا الإجراء." });
+        return;
+    }
+
     if (eventToEdit) {
-      updateEvent({ ...eventToEdit, ...values });
+      updateEvent(firestore, eventToEdit.id, values);
       toast({ title: "تم تحديث الفعالية", description: `تم تحديث "${values.name}" بنجاح.` });
     } else {
-      addEvent(values);
+      addEvent(firestore, user.uid, values);
       toast({ title: "تم إنشاء الفعالية", description: `تم إنشاء "${values.name}" بنجاح.` });
     }
     form.reset();

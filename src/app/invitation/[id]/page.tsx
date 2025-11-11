@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { useEventStore } from "@/hooks/use-event-store";
+import { useEvent, addRsvp } from "@/hooks/use-event-store";
 import type { Event } from "@/lib/types";
 import {
   Card,
@@ -63,10 +63,9 @@ function getCalendarLinks(event: Event) {
 export default function InvitationPage() {
   const params = useParams();
   const eventId = params.id as string;
-  const { getEventById, addRsvp, isLoaded } = useEventStore();
+  const { event, isLoading, firestore } = useEvent(eventId);
   const { toast } = useToast();
 
-  const [event, setEvent] = useState<Event | undefined>(undefined);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -74,13 +73,6 @@ export default function InvitationPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedStatus, setSubmittedStatus] = useState<"ATTENDING" | "DECLINED">("ATTENDING");
 
-  useEffect(() => {
-    if (isLoaded && eventId) {
-      const foundEvent = getEventById(eventId);
-      setEvent(foundEvent);
-    }
-  }, [eventId, getEventById, isLoaded]);
-  
   const calendarLinks = event ? getCalendarLinks(event) : null;
 
   const handleSubmit = (status: "ATTENDING" | "DECLINED") => {
@@ -95,19 +87,23 @@ export default function InvitationPage() {
     setError("");
     setIsSubmitting(true);
     
-    setTimeout(() => {
-        addRsvp(eventId, { name, email, status });
+    if (!firestore) {
+        toast({ variant: "destructive", title: "خطأ", description: "لا يمكن الاتصال بقاعدة البيانات." });
         setIsSubmitting(false);
-        setIsSubmitted(true);
-        setSubmittedStatus(status);
-        toast({
-          title: "تم تسجيل ردك بنجاح!",
-          description: "شكراً لمشاركتك.",
-        });
-    }, 1000);
+        return;
+    }
+
+    addRsvp(firestore, eventId, { name, email, status });
+    setIsSubmitting(false);
+    setIsSubmitted(true);
+    setSubmittedStatus(status);
+    toast({
+        title: "تم تسجيل ردك بنجاح!",
+        description: "شكراً لمشاركتك.",
+    });
   };
 
-  if (!isLoaded) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <Card className="w-full max-w-2xl">

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
-import { useEventStore } from "@/hooks/use-event-store";
+import { useEvent } from "@/hooks/use-event-store";
 import type { Event } from "@/lib/types";
 import {
   Card,
@@ -29,22 +29,17 @@ import {
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import { Terminal } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export default function AnalyticsPage() {
   const params = useParams();
   const eventId = params.id as string;
-  const { getEventById, isLoaded } = useEventStore();
+  const { event, isLoading, error } = useEvent(eventId);
 
-  const [event, setEvent] = useState<Event | undefined>(undefined);
-
-  useEffect(() => {
-    if (isLoaded && eventId) {
-      setEvent(getEventById(eventId));
-    }
-  }, [eventId, getEventById, isLoaded]);
 
   const stats = useMemo(() => {
-    if (!event) return { attending: 0, declined: 0, total: 0 };
+    if (!event || !event.rsvps) return { attending: 0, declined: 0, total: 0 };
     const attending = event.rsvps.filter(
       (r) => r.status === "ATTENDING"
     ).length;
@@ -55,12 +50,12 @@ export default function AnalyticsPage() {
   }, [event]);
 
   const attendees = useMemo(() => {
-    if (!event) return [];
+    if (!event || !event.rsvps) return [];
     return event.rsvps.filter((r) => r.status === "ATTENDING");
   }, [event]);
 
   const decliners = useMemo(() => {
-    if (!event) return [];
+    if (!event || !event.rsvps) return [];
     return event.rsvps.filter((r) => r.status === "DECLINED");
   }, [event]);
 
@@ -84,7 +79,7 @@ export default function AnalyticsPage() {
     document.body.removeChild(link);
   };
 
-  if (!isLoaded) {
+  if (isLoading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-1/2" />
@@ -97,6 +92,18 @@ export default function AnalyticsPage() {
       </div>
     );
   }
+  
+  if (error) {
+    return (
+     <Alert variant="destructive">
+       <Terminal className="h-4 w-4" />
+       <AlertTitle>حدث خطأ</AlertTitle>
+       <AlertDescription>
+         لم نتمكن من تحميل بيانات الفعالية. يرجى المحاولة مرة أخرى لاحقاً.
+       </AlertDescription>
+     </Alert>
+    )
+ }
 
   if (!event) {
     return (
