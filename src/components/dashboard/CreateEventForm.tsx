@@ -98,7 +98,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 <FormItem className="text-right">
                   <FormLabel>اسم الفعالية</FormLabel>
                   <FormControl>
-                    <Input placeholder="مثال: أسبوع الإرشاد الأكاديمي" {...field} />
+                    <Input className="text-right" placeholder="مثال: أسبوع الإرشاد الأكاديمي" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -111,7 +111,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 <FormItem className="text-right">
                   <FormLabel>وصف الفعالية</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="صف الفعالية والغرض منها..." {...field} />
+                    <Textarea className="text-right" placeholder="صف الفعالية والغرض منها..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -164,7 +164,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                   <FormItem className="text-right">
                     <FormLabel>الموقع</FormLabel>
                     <FormControl>
-                      <Input placeholder="مثال: مبنى 29، القاعة الرئيسية" {...field} />
+                      <Input className="text-right" placeholder="مثال: مبنى 29، القاعة الرئيسية" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
