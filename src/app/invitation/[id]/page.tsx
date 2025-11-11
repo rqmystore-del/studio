@@ -126,7 +126,7 @@ export default function InvitationPage() {
         <CardHeader className="text-center border-b pb-6">
           <div className="mx-auto mb-4"><Logo className="h-16 w-16 text-primary"/></div>
           <p className="text-lg text-muted-foreground">
-            تتشرف جامعة الملك عبد العزيز بدعوتكم لحضور
+            تتشرف عمادة شؤون الطلاب بجامعة الملك عبدالعزيز بدعوتكم لحضور
           </p>
           <CardTitle className="text-4xl font-headline tracking-tight">{event.name}</CardTitle>
         </CardHeader>
