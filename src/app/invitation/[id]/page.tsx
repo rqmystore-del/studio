@@ -21,7 +21,7 @@ import { ar } from "date-fns/locale";
 import { format as formatInTimeZone } from "date-fns-tz";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Logo } from "@/components/Logo";
+import Image from "next/image";
 
 function getCalendarLinks(event: Event) {
     const startTimeGoogle = formatInTimeZone(event.date, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
@@ -177,7 +177,9 @@ export default function InvitationPage() {
     <main className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-2xl shadow-xl">
         <CardHeader className="text-center border-b pb-6">
-          <div className="mx-auto mb-4"><Logo className="h-16 w-16 text-primary"/></div>
+          <div className="mx-auto mb-4">
+            <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={64} height={64} />
+          </div>
           <p className="text-lg text-muted-foreground">
             تتشرف عمادة شؤون الطلاب بجامعة الملك عبدالعزيز بدعوتكم لحضور
           </p>

@@ -18,7 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useFirebase } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
-import { Logo } from '@/components/Logo';
+import Image from 'next/image';
 
 
 export default function LoginPage() {
@@ -79,7 +79,9 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-            <div className="mx-auto mb-4"><Logo className="h-16 w-16 text-primary"/></div>
+            <div className="mx-auto mb-4">
+              <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={64} height={64} />
+            </div>
             <CardTitle className="text-2xl font-headline">تسجيل الدخول</CardTitle>
             <CardDescription>
                 أدخل بريدك الإلكتروني وكلمة المرور للوصول للوحة التحكم.
