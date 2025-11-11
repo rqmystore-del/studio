@@ -22,7 +22,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b bg-background px-4 md:px-6">
+      <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b border-primary/20 bg-primary text-primary-foreground px-4 md:px-6 shadow-md">
         <Link
           href="/dashboard"
           className="flex items-center gap-2 text-lg font-semibold md:text-base"
@@ -32,12 +32,12 @@ export default function DashboardLayout({
             لوحة تحكم الفعاليات
           </span>
         </Link>
-        <Button variant="outline" size="sm" onClick={handleLogout}>
+        <Button variant="outline" size="sm" onClick={handleLogout} className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
             <LogOut className="ml-2 h-4 w-4" />
             تسجيل الخروج
         </Button>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 bg-muted/20">
         {children}
       </main>
     </div>
