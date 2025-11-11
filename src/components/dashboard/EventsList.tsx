@@ -77,20 +77,20 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead className="text-right">اسم الفعالية</TableHead>
                     <TableHead className="hidden md:table-cell text-right">التاريخ</TableHead>
                     <TableHead className="hidden lg:table-cell text-right">الموقع</TableHead>
+                    <TableHead className="text-right">اسم الفعالية</TableHead>
                     <TableHead className="text-center">إجراءات</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {events.map((event) => (
                     <TableRow key={event.id}>
-                        <TableCell className="font-medium text-right">{event.name}</TableCell>
                         <TableCell className="hidden md:table-cell text-muted-foreground text-right">
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
                         <TableCell className="hidden lg:table-cell text-muted-foreground text-right">{event.location}</TableCell>
+                        <TableCell className="font-medium text-right">{event.name}</TableCell>
                         <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
