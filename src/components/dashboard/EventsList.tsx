@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -21,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Event } from "@/lib/types";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { BarChart2, Calendar, Copy, MapPin, Pencil, Trash2 } from "lucide-react";
+import { BarChart2, Calendar, Copy, ExternalLink, MapPin, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 
 type EventsListProps = {
@@ -77,11 +78,11 @@ export function EventsList({ events, onEdit }: EventsListProps) {
             </CardHeader>
             <CardContent className="py-4 border-y">
                 <div className="flex flex-col sm:flex-row justify-end gap-x-8 gap-y-2 text-sm text-right">
-                     <div className="flex items-center text-muted-foreground">
+                     <div className="flex items-center text-muted-foreground justify-end">
                         <Calendar className="ml-2 h-4 w-4" />
                         <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
                     </div>
-                    <div className="flex items-center text-muted-foreground">
+                    <div className="flex items-center text-muted-foreground justify-end">
                         <MapPin className="ml-2 h-4 w-4" />
                         <span>{event.location}</span>
                     </div>
@@ -96,6 +97,18 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                     </TooltipTrigger>
                     <TooltipContent>
                         <p>{isOwner ? "تعديل الفعالية" : "أنت لا تملك الصلاحية للتعديل"}</p>
+                    </TooltipContent>
+                </Tooltip>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                         <Button asChild variant="ghost" size="icon" aria-label="عرض الدعوة">
+                            <Link href={`/invitation/${event.id}`} target="_blank">
+                                <ExternalLink className="h-5 w-5 text-purple-500" />
+                            </Link>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>عرض الدعوة</p>
                     </TooltipContent>
                 </Tooltip>
 
@@ -159,3 +172,4 @@ export function EventsList({ events, onEdit }: EventsListProps) {
     </TooltipProvider>
   );
 }
+
