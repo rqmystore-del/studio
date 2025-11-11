@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
   }, [event]);
 
   const handleExport = () => {
-    if (!event) return;
+    if (!event || !attendees) return;
     const headers = ["الاسم الكامل", "البريد الإلكتروني"];
     const csvContent =
       "data:text/csv;charset=utf-8," +
@@ -202,7 +202,7 @@ export default function AnalyticsPage() {
                 قائمة بجميع من أكدوا حضورهم للفعالية.
               </CardDescription>
             </div>
-            <Button onClick={handleExport} disabled={attendees.length === 0}>
+            <Button onClick={handleExport} disabled={!attendees || attendees.length === 0}>
               <FileDown className="ml-2 h-4 w-4" />
               تصدير CSV
             </Button>
@@ -217,7 +217,7 @@ export default function AnalyticsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {attendees.length > 0 ? (
+                  {attendees && attendees.length > 0 ? (
                     attendees.map((attendee) => (
                       <TableRow key={attendee.id}>
                         <TableCell className="font-medium">{attendee.name}</TableCell>
@@ -254,7 +254,7 @@ export default function AnalyticsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {decliners.length > 0 ? (
+                  {decliners && decliners.length > 0 ? (
                     decliners.map((decliner) => (
                       <TableRow key={decliner.id}>
                         <TableCell className="font-medium">{decliner.name}</TableCell>
