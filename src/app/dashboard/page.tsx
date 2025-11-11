@@ -39,12 +39,14 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight font-headline">لوحة التحكم</h1>
+      <h1 className="text-3xl font-bold tracking-tight font-headline text-right">لوحة التحكم</h1>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
-          <TabsTrigger value="events">الفعاليات الحالية</TabsTrigger>
-          <TabsTrigger value="create">إنشاء/تعديل فعالية</TabsTrigger>
-        </TabsList>
+        <div className="w-full flex justify-end">
+          <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
+            <TabsTrigger value="events">الفعاليات الحالية</TabsTrigger>
+            <TabsTrigger value="create">إنشاء/تعديل فعالية</TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="events">
           <EventsList events={events} onDelete={deleteEvent} onEdit={handleEdit} />
         </TabsContent>
