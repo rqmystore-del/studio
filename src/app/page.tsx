@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen bg-background p-4 text-center">
       <div className="flex flex-col items-center gap-6 mb-8">
-        <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={100} height={100} className="h-24 w-24" />
+        <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={128} height={128} className="h-32 w-32" />
         <div className="space-y-2">
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-headline">
             منصة الفعاليات
