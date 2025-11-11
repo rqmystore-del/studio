@@ -82,7 +82,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="text-right">
         <CardTitle>{eventToEdit ? 'تعديل فعالية' : 'إنشاء فعالية جديدة'}</CardTitle>
         <CardDescription>
           {eventToEdit ? 'قم بتحديث تفاصيل الفعالية أدناه.' : 'أدخل تفاصيل الفعالية لإنشاء دعوة جديدة.'}
