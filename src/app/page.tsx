@@ -10,7 +10,7 @@ export default function Home() {
         <Logo className="h-20 w-20 text-primary" />
         <div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-headline">
-            منصة دعوات الفعاليات
+            منصة الفعاليات
           </h1>
           <p className="text-xl text-muted-foreground">جامعة الملك عبد العزيز</p>
         </div>
