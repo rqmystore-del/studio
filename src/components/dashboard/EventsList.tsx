@@ -89,8 +89,8 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                 <TableHeader>
                     <TableRow>
                     <TableHead className="text-right">اسم الفعالية</TableHead>
-                    <TableHead className="text-right">التاريخ</TableHead>
                     <TableHead className="text-right">الموقع</TableHead>
+                    <TableHead className="text-right">التاريخ</TableHead>
                     <TableHead className="text-center">إجراءات</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -98,10 +98,10 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                     {events.map((event) => (
                     <TableRow key={event.id}>
                         <TableCell className="text-right font-medium">{event.name}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{event.location}</TableCell>
                         <TableCell className="text-right text-muted-foreground">
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
-                        <TableCell className="text-right text-muted-foreground">{event.location}</TableCell>
                         <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
