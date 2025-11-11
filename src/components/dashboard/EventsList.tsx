@@ -72,7 +72,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
           return (
           <Card key={event.id} className="flex flex-col text-left">
             <CardHeader>
-                <CardTitle className="text-xl font-bold text-primary">{event.name}</CardTitle>
+                <CardTitle className="text-xl font-bold text-primary text-right">{event.name}</CardTitle>
                 <CardDescription className="h-10 text-ellipsis overflow-hidden">{event.description}</CardDescription>
             </CardHeader>
             <CardContent className="py-4 border-y">
