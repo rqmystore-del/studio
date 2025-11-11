@@ -77,8 +77,8 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead className="hidden md:table-cell text-right">التاريخ</TableHead>
-                    <TableHead className="hidden lg:table-cell text-right">الموقع</TableHead>
+                    <TableHead className="text-right">التاريخ</TableHead>
+                    <TableHead className="text-right">الموقع</TableHead>
                     <TableHead className="text-right">اسم الفعالية</TableHead>
                     <TableHead className="text-center">إجراءات</TableHead>
                     </TableRow>
@@ -86,11 +86,11 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <TableBody>
                     {events.map((event) => (
                     <TableRow key={event.id}>
-                        <TableCell className="hidden md:table-cell text-muted-foreground text-right">
+                        <TableCell className="text-right text-muted-foreground">
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell text-muted-foreground text-right">{event.location}</TableCell>
-                        <TableCell className="font-medium text-right">{event.name}</TableCell>
+                        <TableCell className="text-right text-muted-foreground">{event.location}</TableCell>
+                        <TableCell className="text-right font-medium">{event.name}</TableCell>
                         <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>

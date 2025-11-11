@@ -39,7 +39,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight font-headline text-right">لوحة التحكم</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight font-headline text-right">لوحة التحكم</h1>
+      </div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="w-full flex justify-end">
           <TabsList className="grid w-full grid-cols-2 md:w-[400px]">
