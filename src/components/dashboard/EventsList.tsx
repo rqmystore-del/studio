@@ -77,10 +77,10 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead>اسم الفعالية</TableHead>
-                    <TableHead className="hidden md:table-cell">التاريخ</TableHead>
-                    <TableHead className="hidden lg:table-cell">الموقع</TableHead>
-                    <TableHead className="text-left">إجراءات</TableHead>
+                    <TableHead className="text-right">اسم الفعالية</TableHead>
+                    <TableHead className="hidden md:table-cell text-right">التاريخ</TableHead>
+                    <TableHead className="hidden lg:table-cell text-right">الموقع</TableHead>
+                    <TableHead className="text-center">إجراءات</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -91,7 +91,7 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
                         <TableCell className="hidden lg:table-cell text-muted-foreground">{event.location}</TableCell>
-                        <TableCell className="text-left">
+                        <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                             <Button variant="ghost" className="h-8 w-8 p-0">
