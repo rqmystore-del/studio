@@ -15,11 +15,54 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar, CheckCircle2, Loader2, MapPin, XCircle } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle } from "lucide-react";
 import { format } from "date-fns";
+import { ar } from "date-fns/locale";
+import { format as formatInTimeZone } from "date-fns-tz";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/Logo";
+
+function getCalendarLinks(event: Event) {
+    // Helper to format dates for calendar links
+    const formatForGoogle = (date: Date) => {
+        // Formats to YYYYMMDDTHHmmssZ
+        return formatInTimeZone(date, "yyyyMMdd'T'HHmmss'Z'", { timeZone: "UTC" });
+    };
+
+    const formatForOutlook = (date: Date) => {
+        return formatInTimeZone(date, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: 'Asia/Riyadh' });
+    };
+
+    const startTimeGoogle = formatForGoogle(event.date);
+    const endTimeDate = new Date(event.date.getTime() + 2 * 60 * 60 * 1000); // Add 2 hours for duration
+    const endTimeGoogle = formatForGoogle(endTimeDate);
+
+    // Google Calendar Link
+    const googleLink = new URL("https://www.google.com/calendar/render");
+    googleLink.searchParams.append("action", "TEMPLATE");
+    googleLink.searchParams.append("text", event.name);
+    googleLink.searchParams.append("dates", `${startTimeGoogle}/${endTimeGoogle}`);
+    googleLink.searchParams.append("details", event.description);
+    googleLink.searchParams.append("location", event.location);
+
+    // Outlook Calendar Link
+    const outlookLink = new URL("https://outlook.live.com/calendar/0/deeplink/compose");
+    outlookLink.searchParams.append("path", "/calendar/action/compose");
+    outlookLink.searchParams.append("rru", "addevent");
+    outlookLink.searchParams.append("subject", event.name);
+    outlookLink.searchParams.append("startdt", formatForOutlook(event.date));
+    outlookLink.searchParams.append("enddt", formatForOutlook(endTimeDate));
+    outlookLink.searchParams.append("body", event.description);
+    outlookLink.searchParams.append("location", event.location);
+
+
+    return {
+        google: googleLink.toString(),
+        outlook: outlookLink.toString(),
+    };
+}
+
 
 export default function InvitationPage() {
   const params = useParams();
@@ -41,14 +84,16 @@ export default function InvitationPage() {
       setEvent(foundEvent);
     }
   }, [eventId, getEventById, isLoaded]);
+  
+  const calendarLinks = event ? getCalendarLinks(event) : null;
 
   const handleSubmit = (status: "ATTENDING" | "DECLINED") => {
-    if (!name || !email) {
-      setError("الاسم والبريد الإلكتروني مطلوبان.");
+    if (!name) {
+      setError("الاسم مطلوب.");
       return;
     }
-    // Basic email validation
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    // Basic email validation if email is entered
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) {
         setError("الرجاء إدخال بريد إلكتروني صحيح.");
         return;
     }
@@ -113,7 +158,28 @@ export default function InvitationPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p>{submittedStatus === 'ATTENDING' ? 'نسعد بحضورك.' : 'نتطلع لرؤيتك في فعالياتنا القادمة.'}</p>
+            {submittedStatus === 'ATTENDING' && calendarLinks && (
+                <div className="space-y-4">
+                     <p>يسعدنا حضورك! يمكنك إضافة الفعالية إلى تقويمك الآن:</p>
+                     <div className="flex flex-col sm:flex-row gap-2 justify-center">
+                        <Button asChild>
+                            <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
+                                <CalendarIcon className="ml-2"/>
+                                إضافة إلى تقويم Google
+                            </a>
+                        </Button>
+                        <Button asChild variant="outline">
+                             <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
+                                <CalendarIcon className="ml-2"/>
+                                إضافة إلى تقويم Outlook
+                            </a>
+                        </Button>
+                     </div>
+                </div>
+            )}
+             {submittedStatus === 'DECLINED' && (
+                <p>نتطلع لرؤيتك في فعالياتنا القادمة.</p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -135,8 +201,8 @@ export default function InvitationPage() {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center border-t pt-6">
             <div className="flex items-center justify-center text-md text-muted-foreground">
-              <Calendar className="ml-2 h-5 w-5 text-primary" />
-              <span>{format(event.date, "eeee, d MMMM yyyy")}</span>
+              <CalendarIcon className="ml-2 h-5 w-5 text-primary" />
+              <span>{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
             </div>
             <div className="flex items-center justify-center text-md text-muted-foreground">
               <MapPin className="ml-2 h-5 w-5 text-primary" />
@@ -152,7 +218,7 @@ export default function InvitationPage() {
                 <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">البريد الإلكتروني</Label>
+                <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
                 <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
