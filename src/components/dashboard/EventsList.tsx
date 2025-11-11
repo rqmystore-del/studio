@@ -67,7 +67,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
 
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-4">
+      <div className="grid grid-cols-1 gap-6 mt-4">
         {events.map((event) => (
           <Card key={event.id} className="flex flex-col">
             <CardHeader>
