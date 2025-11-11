@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 
@@ -39,19 +39,37 @@ export default function LoginPage() {
       });
       router.push('/dashboard');
     } catch (error: any) {
-      console.error('Login Error:', error);
-      let errorMessage = 'فشل تسجيل الدخول. يرجى التحقق من بريدك الإلكتروني وكلمة المرور.';
-      if (error.code === 'auth/invalid-credential') {
-        errorMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'صيغة البريد الإلكتروني غير صحيحة.';
+      // If the credential is invalid, it could be because the user doesn't exist.
+      // For this specific admin user, we can create it on the fly.
+      if (error.code === 'auth/invalid-credential' && email === 'admin@example.com') {
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+           toast({
+            title: 'تم إنشاء حساب المدير وتسجيل الدخول بنجاح',
+            description: 'جاري إعادة توجيهك إلى لوحة التحكم.',
+          });
+          router.push('/dashboard');
+        } catch (creationError: any) {
+           toast({
+            variant: 'destructive',
+            title: 'خطأ في إنشاء الحساب',
+            description: 'لم نتمكن من إنشاء حساب المدير. قد تكون كلمة المرور ضعيفة.',
+          });
+        }
+      } else {
+         let errorMessage = 'فشل تسجيل الدخول. يرجى التحقق من بريدك الإلكتروني وكلمة المرور.';
+        if (error.code === 'auth/invalid-credential') {
+          errorMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        } else if (error.code === 'auth/invalid-email') {
+          errorMessage = 'صيغة البريد الإلكتروني غير صحيحة.';
+        }
+        
+        toast({
+          variant: 'destructive',
+          title: 'خطأ في تسجيل الدخول',
+          description: errorMessage,
+        });
       }
-      
-      toast({
-        variant: 'destructive',
-        title: 'خطأ في تسجيل الدخول',
-        description: errorMessage,
-      });
     } finally {
       setIsLoading(false);
     }
