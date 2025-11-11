@@ -46,7 +46,7 @@ export default function DashboardLayout({
         <div className="flex items-center gap-2">
           <Logo />
           <span className="text-xl font-semibold font-headline">
-            الجامعة Events
+            جامعة الملك عبد العزيز
           </span>
         </div>
       </SidebarHeader>

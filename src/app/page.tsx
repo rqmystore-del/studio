@@ -1,47 +1,30 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export default function Home() {
   return (
-    <main className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-md shadow-2xl">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4">
-            <Logo />
-          </div>
-          <CardTitle className="text-3xl font-headline">
-            منصة دعوات الفعاليات الجامعية
-          </CardTitle>
-          <CardDescription className="text-lg">
-            أهلاً بكم في منصة إدارة فعاليات جامعة الملك عبد العزيز
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-center text-muted-foreground">
-            هذه نسخة تجريبية مصممة لعرض الميزات الأساسية للنظام. يمكنك الدخول
-            كـ "مسؤول تجريبي" للوصول إلى لوحة التحكم واستكشاف وظائف إنشاء
-            الفعاليات وتتبع الحضور.
-          </p>
-        </CardContent>
-        <CardFooter>
-          <Button asChild className="w-full text-lg" size="lg">
-            <Link href="/dashboard">
-              الدخول كمسؤول تجريبي
-              <ArrowLeft className="mr-2 h-5 w-5" />
-            </Link>
-          </Button>
-        </CardFooter>
-      </Card>
+    <main className="flex flex-col items-center justify-center min-h-screen bg-background p-4 text-center">
+      <div className="flex items-center gap-4 mb-6">
+        <Logo className="h-20 w-20 text-primary" />
+        <div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-headline">
+            منصة دعوات الفعاليات
+          </h1>
+          <p className="text-xl text-muted-foreground">جامعة الملك عبد العزيز</p>
+        </div>
+      </div>
+      <p className="max-w-2xl mb-8 text-lg text-foreground/80">
+        مرحباً بكم في المنصة الموحدة لإدارة وإنشاء دعوات الفعاليات في جامعة الملك عبد العزيز.
+        يمكنك الدخول كـ "مسؤول تجريبي" للوصول إلى لوحة التحكم واستكشاف الميزات.
+      </p>
+      <Button asChild className="text-lg" size="lg">
+        <Link href="/dashboard">
+          الدخول إلى لوحة التحكم
+          <ArrowLeft className="mr-2 h-5 w-5" />
+        </Link>
+      </Button>
     </main>
   );
 }

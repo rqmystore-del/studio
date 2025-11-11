@@ -103,7 +103,7 @@ export default function InvitationPage() {
       <div className="flex items-center justify-center min-h-screen p-4">
         <Card className="w-full max-w-lg text-center">
           <CardHeader>
-            <div className="mx-auto text-green-500">
+            <div className="mx-auto text-primary">
                 <CheckCircle2 className="w-16 h-16" />
             </div>
             <CardTitle className="text-2xl">شكراً لك!</CardTitle>
@@ -123,26 +123,29 @@ export default function InvitationPage() {
   return (
     <main className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-2xl shadow-xl">
-        <CardHeader className="text-center border-b pb-4">
-          <div className="mx-auto mb-2"><Logo className="h-12 w-12"/></div>
-          <CardTitle className="text-4xl font-headline">{event.name}</CardTitle>
-          <CardDescription className="text-md text-muted-foreground pt-2">
+        <CardHeader className="text-center border-b pb-6">
+          <div className="mx-auto mb-4"><Logo className="h-16 w-16 text-primary"/></div>
+          <p className="text-lg text-muted-foreground">
             تتشرف جامعة الملك عبد العزيز بدعوتكم لحضور
-          </CardDescription>
+          </p>
+          <CardTitle className="text-4xl font-headline tracking-tight">{event.name}</CardTitle>
         </CardHeader>
         <CardContent className="pt-6 space-y-6">
-          <div className="text-lg text-foreground">{event.description}</div>
-          <div className="flex items-center text-md text-muted-foreground">
-            <Calendar className="ml-2 h-5 w-5 text-primary" />
-            <span>{format(event.date, "eeee, d MMMM yyyy")}</span>
-          </div>
-          <div className="flex items-center text-md text-muted-foreground">
-            <MapPin className="ml-2 h-5 w-5 text-primary" />
-            <span>{event.location}</span>
+          <p className="text-lg text-center text-foreground/90">{event.description}</p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center border-t pt-6">
+            <div className="flex items-center justify-center text-md text-muted-foreground">
+              <Calendar className="ml-2 h-5 w-5 text-primary" />
+              <span>{format(event.date, "eeee, d MMMM yyyy")}</span>
+            </div>
+            <div className="flex items-center justify-center text-md text-muted-foreground">
+              <MapPin className="ml-2 h-5 w-5 text-primary" />
+              <span>{event.location}</span>
+            </div>
           </div>
           
-          <div className="space-y-4 pt-4 border-t">
-             <h3 className="font-semibold text-lg">لتسجيل حضورك، يرجى إدخال بياناتك:</h3>
+          <div className="space-y-4 pt-6 border-t">
+             <h3 className="font-semibold text-xl text-center">للتأكيد، يرجى إدخال بياناتك</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">الاسم الكامل</Label>
@@ -153,11 +156,11 @@ export default function InvitationPage() {
                 <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
-            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+            {error && <p className="text-sm font-medium text-destructive text-center">{error}</p>}
           </div>
 
         </CardContent>
-        <CardFooter className="flex flex-col sm:flex-row gap-2">
+        <CardFooter className="flex flex-col sm:flex-row gap-2 bg-muted/50 p-4">
           <Button
             className="w-full text-lg"
             size="lg"
@@ -165,7 +168,7 @@ export default function InvitationPage() {
             disabled={isSubmitting}
           >
             {isSubmitting && submittedStatus === "ATTENDING" ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : <CheckCircle2 className="ml-2 h-5 w-5" />}
-            أوافق على الحضور
+            تأكيد الحضور
           </Button>
           <Button
             variant="outline"
@@ -175,7 +178,7 @@ export default function InvitationPage() {
             disabled={isSubmitting}
           >
             {isSubmitting && submittedStatus === "DECLINED" ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : <XCircle className="ml-2 h-5 w-5" />}
-            أعتذر عن الحضور
+            الاعتذار عن الحضور
           </Button>
         </CardFooter>
       </Card>

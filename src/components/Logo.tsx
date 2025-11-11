@@ -8,16 +8,12 @@ export function Logo({ className }: { className?: string }) {
       className={className || "h-8 w-8 text-primary"}
       aria-label="University Logo"
     >
-      <path
-        fill="currentColor"
-        d="M50 10 C 30 10, 10 25, 10 50 C 10 75, 30 90, 50 90 L 50 10 Z"
-      />
-      <path
-        fill="currentColor"
-        d="M50 10 C 70 10, 90 25, 90 50 C 90 75, 70 90, 50 90 L 50 10 Z"
-        opacity="0.7"
-      />
-      <circle cx="50" cy="50" r="10" fill="hsl(var(--card))" />
+      <g fill="currentColor">
+        <path d="M50,10A40,40,0,0,0,10,50A40,40,0,0,0,50,90V10Z" />
+        <path d="M50,10A40,40,0,0,1,90,50A40,40,0,0,1,50,90V10Z" opacity="0.75"/>
+      </g>
+      <circle cx="50" cy="50" r="12" fill="hsl(var(--background))" />
+      <circle cx="50" cy="50" r="7" fill="currentColor" />
     </svg>
   );
 }
