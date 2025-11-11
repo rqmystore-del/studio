@@ -59,6 +59,11 @@ export default function AnalyticsPage() {
     return event.rsvps.filter((r) => r.status === "ATTENDING");
   }, [event]);
 
+  const decliners = useMemo(() => {
+    if (!event) return [];
+    return event.rsvps.filter((r) => r.status === "DECLINED");
+  }, [event]);
+
   const handleExport = () => {
     if (!event) return;
     const headers = ["الاسم الكامل", "البريد الجامعي"];
@@ -148,49 +153,89 @@ export default function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>قائمة الحضور</CardTitle>
-            <CardDescription>
-              قائمة بجميع من أكدوا حضورهم للفعالية.
-            </CardDescription>
-          </div>
-          <Button onClick={handleExport} disabled={attendees.length === 0}>
-            <FileDown className="ml-2 h-4 w-4" />
-            تصدير إلى CSV
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <div className="border rounded-lg">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>الاسم الكامل</TableHead>
-                  <TableHead>البريد الجامعي</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {attendees.length > 0 ? (
-                  attendees.map((attendee) => (
-                    <TableRow key={attendee.id}>
-                      <TableCell className="font-medium">{attendee.name}</TableCell>
-                      <TableCell>{attendee.email}</TableCell>
-                    </TableRow>
-                  ))
-                ) : (
+      
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>قائمة الحضور</CardTitle>
+              <CardDescription>
+                قائمة بجميع من أكدوا حضورهم للفعالية.
+              </CardDescription>
+            </div>
+            <Button onClick={handleExport} disabled={attendees.length === 0}>
+              <FileDown className="ml-2 h-4 w-4" />
+              تصدير CSV
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <div className="border rounded-lg">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={2} className="h-24 text-center">
-                      لا يوجد حضور مسجل بعد.
-                    </TableCell>
+                    <TableHead>الاسم الكامل</TableHead>
+                    <TableHead>البريد الجامعي</TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                  {attendees.length > 0 ? (
+                    attendees.map((attendee) => (
+                      <TableRow key={attendee.id}>
+                        <TableCell className="font-medium">{attendee.name}</TableCell>
+                        <TableCell>{attendee.email}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={2} className="h-24 text-center">
+                        لا يوجد حضور مسجل بعد.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>قائمة المعتذرين</CardTitle>
+            <CardDescription>
+              قائمة بجميع من اعتذروا عن الحضور.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="border rounded-lg">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>الاسم الكامل</TableHead>
+                    <TableHead>البريد الجامعي</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {decliners.length > 0 ? (
+                    decliners.map((decliner) => (
+                      <TableRow key={decliner.id}>
+                        <TableCell className="font-medium">{decliner.name}</TableCell>
+                        <TableCell>{decliner.email}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={2} className="h-24 text-center">
+                        لا يوجد معتذرون.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
     </div>
   );
 }
