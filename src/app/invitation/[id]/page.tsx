@@ -178,7 +178,7 @@ export default function InvitationPage() {
       <Card className="w-full max-w-2xl shadow-xl">
         <CardHeader className="text-center border-b pb-6">
           <div className="mx-auto mb-4">
-            <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={64} height={64} />
+            <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={80} height={80} />
           </div>
           <p className="text-lg text-muted-foreground">
             تتشرف عمادة شؤون الطلاب بجامعة الملك عبدالعزيز بدعوتكم لحضور
