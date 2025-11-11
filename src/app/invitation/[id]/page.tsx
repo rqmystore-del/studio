@@ -44,11 +44,12 @@ export default function InvitationPage() {
 
   const handleSubmit = (status: "ATTENDING" | "DECLINED") => {
     if (!name || !email) {
-      setError("الاسم والبريد الجامعي مطلوبان.");
+      setError("الاسم والبريد الإلكتروني مطلوبان.");
       return;
     }
-    if (!email.endsWith("@kau.edu.sa")) {
-        setError("يجب استخدام البريد الجامعي الرسمي (kau.edu.sa).");
+    // Basic email validation
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        setError("الرجاء إدخال بريد إلكتروني صحيح.");
         return;
     }
     setError("");
@@ -148,8 +149,8 @@ export default function InvitationPage() {
                 <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email">البريد الجامعي</Label>
-                <Input id="email" type="email" placeholder="example@kau.edu.sa" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Label htmlFor="email">البريد الإلكتروني</Label>
+                <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
             </div>
             {error && <p className="text-sm font-medium text-destructive">{error}</p>}

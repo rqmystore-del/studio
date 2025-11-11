@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
 
   const handleExport = () => {
     if (!event) return;
-    const headers = ["الاسم الكامل", "البريد الجامعي"];
+    const headers = ["الاسم الكامل", "البريد الإلكتروني"];
     const csvContent =
       "data:text/csv;charset=utf-8," +
       headers.join(",") +
@@ -174,7 +174,7 @@ export default function AnalyticsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>الاسم الكامل</TableHead>
-                    <TableHead>البريد الجامعي</TableHead>
+                    <TableHead>البريد الإلكتروني</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -211,7 +211,7 @@ export default function AnalyticsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>الاسم الكامل</TableHead>
-                    <TableHead>البريد الجامعي</TableHead>
+                    <TableHead>البريد الإلكتروني</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
