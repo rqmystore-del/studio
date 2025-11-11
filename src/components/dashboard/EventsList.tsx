@@ -56,10 +56,10 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
     return (
         <Card className="mt-4">
             <CardHeader>
-                <CardTitle>لا توجد فعاليات حالية</CardTitle>
+                <CardTitle className="text-right">لا توجد فعاليات حالية</CardTitle>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground text-right">
                     قم بإنشاء فعالية جديدة من تبويب "إنشاء/تعديل فعالية" للبدء.
                 </p>
             </CardContent>
@@ -70,7 +70,7 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
   return (
     <Card className="mt-4">
         <CardHeader>
-            <CardTitle>قائمة الفعاليات</CardTitle>
+            <CardTitle className="text-right">قائمة الفعاليات</CardTitle>
         </CardHeader>
         <CardContent>
             <div className="border rounded-lg">
@@ -86,11 +86,11 @@ export function EventsList({ events, onDelete, onEdit }: EventsListProps) {
                 <TableBody>
                     {events.map((event) => (
                     <TableRow key={event.id}>
-                        <TableCell className="font-medium">{event.name}</TableCell>
-                        <TableCell className="hidden md:table-cell text-muted-foreground">
+                        <TableCell className="font-medium text-right">{event.name}</TableCell>
+                        <TableCell className="hidden md:table-cell text-muted-foreground text-right">
                         {format(new Date(event.date), "PPP")}
                         </TableCell>
-                        <TableCell className="hidden lg:table-cell text-muted-foreground">{event.location}</TableCell>
+                        <TableCell className="hidden lg:table-cell text-muted-foreground text-right">{event.location}</TableCell>
                         <TableCell className="text-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
