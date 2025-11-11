@@ -16,8 +16,7 @@ export default function Home() {
         </div>
       </div>
       <p className="max-w-2xl mb-8 text-lg text-foreground/80">
-        مرحباً بكم في المنصة الموحدة لإدارة وإنشاء دعوات الفعاليات في جامعة الملك عبد العزيز.
-        يمكنك الدخول كـ "مسؤول تجريبي" للوصول إلى لوحة التحكم واستكشاف الميزات.
+        المنصة الموحدة لإنشاء وارسال الدعوات لحضور فعاليات العمادة
       </p>
       <Button asChild className="text-lg" size="lg">
         <Link href="/login">
