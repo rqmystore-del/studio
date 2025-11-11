@@ -70,19 +70,19 @@ export function EventsList({ events, onEdit }: EventsListProps) {
         {events.map((event) => {
           const isOwner = user?.uid === event.ownerId;
           return (
-          <Card key={event.id} className="flex flex-col text-left">
+          <Card key={event.id} className="flex flex-col text-right">
             <CardHeader>
-                <CardTitle className="text-xl font-bold text-primary text-right">{event.name}</CardTitle>
+                <CardTitle className="text-xl font-bold text-primary">{event.name}</CardTitle>
                 <CardDescription className="h-10 text-ellipsis overflow-hidden">{event.description}</CardDescription>
             </CardHeader>
             <CardContent className="py-4 border-y">
                 <div className="flex flex-col sm:flex-row gap-x-8 gap-y-2 text-sm">
                      <div className="flex items-center text-muted-foreground">
-                        <Calendar className="mr-2 h-4 w-4" />
+                        <Calendar className="ml-2 h-4 w-4" />
                         <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
                     </div>
                     <div className="flex items-center text-muted-foreground">
-                        <MapPin className="mr-2 h-4 w-4" />
+                        <MapPin className="ml-2 h-4 w-4" />
                         <span>{event.location}</span>
                     </div>
                 </div>
