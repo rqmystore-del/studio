@@ -113,7 +113,7 @@ export default function InvitationPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p>نتطلع لرؤيتك في فعالياتنا القادمة.</p>
+            <p>{submittedStatus === 'ATTENDING' ? 'نسعد بحضورك.' : 'نتطلع لرؤيتك في فعالياتنا القادمة.'}</p>
           </CardContent>
         </Card>
       </div>
