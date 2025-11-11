@@ -117,11 +117,19 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
-          إحصائيات الفعالية
-        </h1>
-        <p className="text-muted-foreground text-lg">{event.name}</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight font-headline">
+            إحصائيات الفعالية
+          </h1>
+          <p className="text-muted-foreground text-lg">{event.name}</p>
+        </div>
+        <Button asChild>
+          <Link href="/dashboard">
+            <ArrowRight className="ml-2 h-4 w-4" />
+            العودة للوحة التحكم
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
