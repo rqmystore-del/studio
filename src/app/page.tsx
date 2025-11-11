@@ -12,7 +12,7 @@ export default function Home() {
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight font-headline">
             منصة الفعاليات
           </h1>
-          <p className="text-xl text-muted-foreground">جامعة الملك عبد العزيز</p>
+          <p className="text-xl text-muted-foreground">عمادة شؤون الطلاب - جامعة الملك عبدالعزيز</p>
         </div>
       </div>
       <p className="max-w-2xl mb-8 text-lg text-foreground/80">
