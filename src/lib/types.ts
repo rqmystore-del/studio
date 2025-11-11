@@ -14,5 +14,6 @@ export type Event = {
   description: string;
   date: Date;
   location: string;
+  googleMapsLink?: string;
   rsvps: Rsvp[];
 };

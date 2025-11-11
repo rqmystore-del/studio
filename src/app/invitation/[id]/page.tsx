@@ -24,21 +24,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/Logo";
 
 function getCalendarLinks(event: Event) {
-    // Helper to format dates for calendar links
-    const formatForGoogle = (date: Date) => {
-        // Formats to YYYYMMDDTHHmmssZ
-        return formatInTimeZone(date, "yyyyMMdd'T'HHmmss'Z'", { timeZone: "UTC" });
+    const formatInUTC = (date: Date, formatString: string) => {
+        return formatInTimeZone(date, formatString, { timeZone: 'UTC' });
     };
 
-    const formatForOutlook = (date: Date) => {
-        return formatInTimeZone(date, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: 'Asia/Riyadh' });
-    };
+    const startTimeGoogle = formatInUTC(event.date, "yyyyMMdd'T'HHmmss'Z'");
+    const endTimeDate = new Date(event.date.getTime() + 2 * 60 * 60 * 1000);
+    const endTimeGoogle = formatInUTC(endTimeDate, "yyyyMMdd'T'HHmmss'Z'");
 
-    const startTimeGoogle = formatForGoogle(event.date);
-    const endTimeDate = new Date(event.date.getTime() + 2 * 60 * 60 * 1000); // Add 2 hours for duration
-    const endTimeGoogle = formatForGoogle(endTimeDate);
-
-    // Google Calendar Link
     const googleLink = new URL("https://www.google.com/calendar/render");
     googleLink.searchParams.append("action", "TEMPLATE");
     googleLink.searchParams.append("text", event.name);
@@ -46,7 +39,10 @@ function getCalendarLinks(event: Event) {
     googleLink.searchParams.append("details", event.description);
     googleLink.searchParams.append("location", event.location);
 
-    // Outlook Calendar Link
+    const formatForOutlook = (date: Date) => {
+        return formatInTimeZone(date, "yyyy-MM-dd'T'HH:mm:ss", { timeZone: 'Asia/Riyadh' });
+    };
+    
     const outlookLink = new URL("https://outlook.live.com/calendar/0/deeplink/compose");
     outlookLink.searchParams.append("path", "/calendar/action/compose");
     outlookLink.searchParams.append("rru", "addevent");
@@ -92,7 +88,6 @@ export default function InvitationPage() {
       setError("الاسم مطلوب.");
       return;
     }
-    // Basic email validation if email is entered
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
         setError("الرجاء إدخال بريد إلكتروني صحيح.");
         return;
@@ -209,6 +204,16 @@ export default function InvitationPage() {
               <span>{event.location}</span>
             </div>
           </div>
+           {event.googleMapsLink && (
+            <div className="text-center pt-4 border-t">
+              <Button asChild>
+                <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
+                  <MapPin className="ml-2 h-4 w-4" />
+                  عرض الموقع على الخريطة
+                </a>
+              </Button>
+            </div>
+          )}
           
           <div className="space-y-4 pt-6 border-t">
              <h3 className="font-semibold text-xl text-center">للتأكيد، يرجى إدخال بياناتك</h3>

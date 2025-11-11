@@ -34,6 +34,7 @@ const formSchema = z.object({
   description: z.string().min(10, { message: "الوصف يجب أن يكون 10 أحرف على الأقل." }),
   date: z.date({ required_error: "تاريخ الفعالية مطلوب." }),
   location: z.string().min(3, { message: "الموقع يجب أن يكون 3 أحرف على الأقل." }),
+  googleMapsLink: z.string().url({ message: "الرجاء إدخال رابط صحيح لخرائط جوجل." }).optional().or(z.literal('')),
 });
 
 type CreateEventFormProps = {
@@ -52,6 +53,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
       name: "",
       description: "",
       location: "",
+      googleMapsLink: "",
     },
   });
 
@@ -62,9 +64,10 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
         description: eventToEdit.description,
         date: new Date(eventToEdit.date),
         location: eventToEdit.location,
+        googleMapsLink: eventToEdit.googleMapsLink || "",
       });
     } else {
-      form.reset({ name: "", description: "", location: "", date: undefined });
+      form.reset({ name: "", description: "", location: "", date: undefined, googleMapsLink: "" });
     }
   }, [eventToEdit, form]);
 
@@ -171,6 +174,19 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 )}
               />
             </div>
+             <FormField
+              control={form.control}
+              name="googleMapsLink"
+              render={({ field }) => (
+                <FormItem className="text-right">
+                  <FormLabel>رابط الموقع على خرائط جوجل (اختياري)</FormLabel>
+                  <FormControl>
+                    <Input className="text-right" dir="ltr" placeholder="https://maps.app.goo.gl/..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </CardContent>
           <CardFooter className="flex justify-start gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>

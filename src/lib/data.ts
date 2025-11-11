@@ -7,6 +7,7 @@ export const initialEvents: Event[] = [
     description: 'فعالية تهدف إلى توجيه الطلاب الجدد وتعريفهم بالخطط الدراسية والأقسام المختلفة.',
     date: new Date(new Date().setDate(new Date().getDate() + 7)),
     location: 'مبنى 29، القاعة الرئيسية',
+    googleMapsLink: 'https://maps.app.goo.gl/pUv5x2n3fA6ZzY7w9',
     rsvps: [
       { id: 'rsvp-1', eventId: 'evt-1', name: 'أحمد الغامدي', email: 'aghamdi@kau.edu.sa', status: 'ATTENDING' },
       { id: 'rsvp-2', eventId: 'evt-1', name: 'فاطمة الزهراني', email: 'fzahrani@kau.edu.sa', status: 'ATTENDING' },
@@ -19,6 +20,7 @@ export const initialEvents: Event[] = [
     description: 'عرض أفضل المشاريع الطلابية في مختلف التخصصات الهندسية والعلمية.',
     date: new Date(new Date().setDate(new Date().getDate() + 20)),
     location: 'كلية الهندسة، بهو الكلية',
+    googleMapsLink: 'https://maps.app.goo.gl/pUv5x2n3fA6ZzY7w9',
     rsvps: []
   }
 ];
