@@ -1,0 +1,196 @@
+"use client";
+
+import { useState, useEffect, useMemo } from "react";
+import { useParams } from "next/navigation";
+import { useEventStore } from "@/hooks/use-event-store";
+import type { Event } from "@/lib/types";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import {
+  Users,
+  UserCheck,
+  UserX,
+  FileDown,
+  ArrowRight,
+} from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
+
+export default function AnalyticsPage() {
+  const params = useParams();
+  const eventId = params.id as string;
+  const { getEventById, isLoaded } = useEventStore();
+
+  const [event, setEvent] = useState<Event | undefined>(undefined);
+
+  useEffect(() => {
+    if (isLoaded && eventId) {
+      setEvent(getEventById(eventId));
+    }
+  }, [eventId, getEventById, isLoaded]);
+
+  const stats = useMemo(() => {
+    if (!event) return { attending: 0, declined: 0, total: 0 };
+    const attending = event.rsvps.filter(
+      (r) => r.status === "ATTENDING"
+    ).length;
+    const declined = event.rsvps.filter(
+      (r) => r.status === "DECLINED"
+    ).length;
+    return { attending, declined, total: event.rsvps.length };
+  }, [event]);
+
+  const attendees = useMemo(() => {
+    if (!event) return [];
+    return event.rsvps.filter((r) => r.status === "ATTENDING");
+  }, [event]);
+
+  const handleExport = () => {
+    if (!event) return;
+    const headers = ["الاسم الكامل", "البريد الجامعي"];
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      headers.join(",") +
+      "\n" +
+      attendees
+        .map((e) => `"${e.name}","${e.email}"`)
+        .join("\n");
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `attendees_${event.id}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-1/2" />
+        <div className="grid gap-4 md:grid-cols-3">
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+        </div>
+        <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="text-center">
+        <h1 className="text-2xl font-bold">لم يتم العثور على الفعالية</h1>
+        <p className="text-muted-foreground">
+          قد يكون قد تم حذف الفعالية أو أن الرابط غير صحيح.
+        </p>
+        <Button asChild className="mt-4">
+            <Link href="/dashboard">
+                <ArrowRight className="ml-2 h-4 w-4" />
+                العودة للوحة التحكم
+            </Link>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          إحصائيات الفعالية
+        </h1>
+        <p className="text-muted-foreground text-lg">{event.name}</p>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">الموافقون على الحضور</CardTitle>
+            <UserCheck className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.attending}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">المعتذرون عن الحضور</CardTitle>
+            <UserX className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.declined}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">إجمالي الردود</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>قائمة الحضور</CardTitle>
+            <CardDescription>
+              قائمة بجميع من أكدوا حضورهم للفعالية.
+            </CardDescription>
+          </div>
+          <Button onClick={handleExport} disabled={attendees.length === 0}>
+            <FileDown className="ml-2 h-4 w-4" />
+            تصدير إلى CSV
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <div className="border rounded-lg">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>الاسم الكامل</TableHead>
+                  <TableHead>البريد الجامعي</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {attendees.length > 0 ? (
+                  attendees.map((attendee) => (
+                    <TableRow key={attendee.id}>
+                      <TableCell className="font-medium">{attendee.name}</TableCell>
+                      <TableCell>{attendee.email}</TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={2} className="h-24 text-center">
+                      لا يوجد حضور مسجل بعد.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
