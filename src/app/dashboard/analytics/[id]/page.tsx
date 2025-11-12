@@ -227,8 +227,8 @@ export default function AnalyticsPage() {
                       </TableRow>
                   )}
                   <TableRow>
-                    <TableHead className="text-right">الاسم الكامل</TableHead>
-                    <TableHead className="text-right">البريد الإلكتروني</TableHead>
+                    <TableHead className="text-right bg-muted/50">الاسم الكامل</TableHead>
+                    <TableHead className="text-right bg-muted/50">البريد الإلكتروني</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -275,5 +275,3 @@ export default function AnalyticsPage() {
     </div>
   );
 }
-
-    
