@@ -63,24 +63,25 @@ function AttendeeCounter({ eventId }: { eventId: string }) {
 
     useEffect(() => {
         fetchAttendeeCount();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [eventId, firestore]);
 
     return (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 text-sm text-primary-foreground bg-primary/80 rounded-full px-3 py-1">
              <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchAttendeeCount} disabled={isLoading}>
+                    <Button variant="ghost" size="icon" className="h-6 w-6 text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" onClick={fetchAttendeeCount} disabled={isLoading}>
                        <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
                     </Button>
                 </TooltipTrigger>
                 <TooltipContent><p>تحديث عدد الحضور</p></TooltipContent>
             </Tooltip>
             {count !== null ? (
-                <span>{count}</span>
+                <span className="font-bold">{count}</span>
             ) : (
-                <span className="w-3 h-3 block animate-pulse bg-muted rounded-full"></span>
+                <span className="w-3 h-3 block animate-pulse bg-primary-foreground/50 rounded-full"></span>
             )}
-            <Users className="h-4 w-4 text-primary" />
+            <Users className="h-4 w-4" />
         </div>
     );
 }
@@ -146,7 +147,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
 
                         <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
                         
-                        <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mt-4">
+                        <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-4 text-sm text-muted-foreground mt-4">
                              <AttendeeCounter eventId={event.id} />
                             <div className="flex items-center gap-2">
                                 <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
@@ -222,3 +223,5 @@ export function EventsList({ events, onEdit }: EventsListProps) {
     </TooltipProvider>
   );
 }
+
+    
