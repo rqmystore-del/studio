@@ -352,7 +352,7 @@ export default function InvitationPage() {
                         سأحضر بالتأكيد
                       </Button>
                       <Button
-                        variant="outline"
+                        variant="destructive"
                         className="w-full text-lg transition-transform duration-200 hover:scale-105"
                         size="lg"
                         onClick={() => handleRsvpClick("DECLINED")}
@@ -368,3 +368,5 @@ export default function InvitationPage() {
     </main>
   );
 }
+
+    
