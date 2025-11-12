@@ -184,7 +184,7 @@ export default function InvitationPage() {
                backgroundImage: 'radial-gradient(circle at 50% 30%, hsl(var(--primary)/0.3), transparent 70%)',
              }}
            />
-          <div className="relative z-20 flex h-full flex-col justify-center items-center p-8 text-center">
+          <div className="relative z-20 flex h-full flex-col justify-end items-center p-8 text-center">
              <div className="absolute top-6 right-6 bg-white/90 p-2 rounded-full backdrop-blur-sm shadow-lg">
                <Logo className="h-24 w-24"/>
              </div>
@@ -382,5 +382,3 @@ export default function InvitationPage() {
     </main>
   );
 }
-
-    
