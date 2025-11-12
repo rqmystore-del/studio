@@ -166,7 +166,7 @@ export default function InvitationPage() {
           )}
           <div className="relative z-20 flex h-full flex-col justify-end p-8">
              <div className="absolute top-6 right-6 bg-white/90 p-2 rounded-full backdrop-blur-sm shadow-lg">
-               <Logo className="h-12 w-12"/>
+               <Logo className="h-16 w-16"/>
              </div>
              <p className="text-lg text-primary-foreground/90 font-light">
                 تتشرف عمادة شؤون الطلاب بدعوتكم لحضور
@@ -353,3 +353,5 @@ export default function InvitationPage() {
     </main>
   );
 }
+
+    
