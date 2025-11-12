@@ -71,105 +71,109 @@ export function EventsList({ events, onEdit }: EventsListProps) {
         {events.map((event) => {
           const isOwner = user?.uid === event.ownerId;
           return (
-          <Card key={event.id} className="flex flex-col text-right">
-            <CardHeader>
-                <CardTitle className="text-xl font-bold text-primary">{event.name}</CardTitle>
-                <CardDescription className="h-10 text-ellipsis overflow-hidden">{event.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="py-4 border-y">
-                <div className="flex flex-col sm:flex-row justify-end gap-x-8 gap-y-2 text-sm text-right">
-                     <div className="flex items-center text-muted-foreground justify-end">
-                        <Calendar className="ml-2 h-4 w-4" />
+          <Card key={event.id} className="transition-shadow hover:shadow-lg">
+            <div className="flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+                {/* Event Info */}
+                <div className="flex-1 text-right">
+                    <CardTitle className="text-xl font-bold text-primary mb-1">{event.name}</CardTitle>
+                    <CardDescription className="text-sm">{event.description}</CardDescription>
+                </div>
+
+                <Separator orientation="vertical" className="hidden md:block h-16 mx-4"/>
+
+                {/* Event Details */}
+                <div className="flex flex-row md:flex-col gap-4 text-sm text-muted-foreground text-right">
+                     <div className="flex items-center justify-end">
                         <span>{format(new Date(event.date), "eeee, d MMMM yyyy", { locale: ar })}</span>
+                        <Calendar className="mr-2 h-4 w-4 text-primary" />
                     </div>
-                    <div className="flex items-center text-muted-foreground justify-end">
-                        <MapPin className="ml-2 h-4 w-4" />
+                    <div className="flex items-center justify-end">
                         <span>{event.location}</span>
+                        <MapPin className="mr-2 h-4 w-4 text-primary" />
                     </div>
                 </div>
-            </CardContent>
-            <CardFooter className="p-2 bg-muted/50 flex justify-end gap-1">
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!isOwner} aria-label="تعديل">
-                            <Pencil className="h-5 w-5 text-blue-500" />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>{isOwner ? "تعديل الفعالية" : "أنت لا تملك الصلاحية للتعديل"}</p>
-                    </TooltipContent>
-                </Tooltip>
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                         <Button asChild variant="ghost" size="icon" aria-label="عرض الدعوة">
-                            <Link href={`/invitation/${event.id}`} target="_blank">
-                                <ExternalLink className="h-5 w-5 text-purple-500" />
-                            </Link>
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>عرض الدعوة</p>
-                    </TooltipContent>
-                </Tooltip>
 
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                         <Button asChild variant="ghost" size="icon" aria-label="الإحصائيات">
-                            <Link href={`/dashboard/analytics/${event.id}`}>
-                                <BarChart2 className="h-5 w-5 text-green-500" />
-                            </Link>
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>عرض الإحصائيات</p>
-                    </TooltipContent>
-                </Tooltip>
+                <Separator orientation="vertical" className="hidden md:block h-16 mx-4"/>
 
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" onClick={() => handleCopyLink(event.id)} aria-label="نسخ الرابط">
-                            <Copy className="h-5 w-5" />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                        <p>نسخ رابط الدعوة</p>
-                    </TooltipContent>
-                </Tooltip>
-                
-                <AlertDialog>
+                {/* Actions */}
+                <div className="flex items-center justify-center gap-1">
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="ghost" size="icon" disabled={!isOwner} aria-label="حذف">
-                                <Trash2 className="h-5 w-5 text-destructive" />
-                                </Button>
-                            </AlertDialogTrigger>
+                            <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!isOwner} aria-label="تعديل">
+                                <Pencil className="h-5 w-5 text-blue-500" />
+                            </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                             <p>{isOwner ? "حذف الفعالية" : "أنت لا تملك الصلاحية للحذف"}</p>
+                            <p>{isOwner ? "تعديل الفعالية" : "أنت لا تملك الصلاحية للتعديل"}</p>
                         </TooltipContent>
                     </Tooltip>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                        <AlertDialogTitle>هل أنت متأكد تماماً؟</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            هذا الإجراء لا يمكن التراجع عنه. سيؤدي هذا إلى حذف الفعالية وجميع بيانات الحضور المرتبطة بها بشكل دائم.
-                        </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                        <AlertDialogCancel>إلغاء</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                            نعم، قم بالحذف
-                        </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-
-            </CardFooter>
+                     <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="ghost" size="icon" aria-label="عرض الدعوة">
+                                <Link href={`/invitation/${event.id}`} target="_blank">
+                                    <ExternalLink className="h-5 w-5 text-purple-500" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>عرض الدعوة</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button asChild variant="ghost" size="icon" aria-label="الإحصائيات">
+                                <Link href={`/dashboard/analytics/${event.id}`}>
+                                    <BarChart2 className="h-5 w-5 text-green-500" />
+                                </Link>
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>عرض الإحصائيات</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" onClick={() => handleCopyLink(event.id)} aria-label="نسخ الرابط">
+                                <Copy className="h-5 w-5" />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>نسخ رابط الدعوة</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    <AlertDialog>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" disabled={!isOwner} aria-label="حذف">
+                                    <Trash2 className="h-5 w-5 text-destructive" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{isOwner ? "حذف الفعالية" : "أنت لا تملك الصلاحية للحذف"}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                        <AlertDialogContent>
+                            <AlertDialogHeader className="text-right">
+                            <AlertDialogTitle>هل أنت متأكد تماماً؟</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                هذا الإجراء لا يمكن التراجع عنه. سيؤدي هذا إلى حذف الفعالية وجميع بيانات الحضور المرتبطة بها بشكل دائم.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter className="justify-start">
+                            <AlertDialogAction onClick={() => handleDelete(event.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                                نعم، قم بالحذف
+                            </AlertDialogAction>
+                            <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            </div>
           </Card>
         )})}
       </div>
     </TooltipProvider>
   );
 }
-
