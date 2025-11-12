@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/Logo";
+import { Separator } from "@/components/ui/separator";
 
 function getCalendarLinks(event: Event) {
     const startTimeGoogle = formatInTimeZone(event.date, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
@@ -183,12 +184,14 @@ export default function InvitationPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.3 }}
-                    className="space-y-8"
+                    className="space-y-6"
                 >
                     <div>
                       <h2 className="font-semibold text-xl mb-3 text-primary">عن الفعالية</h2>
                       <p className="text-muted-foreground text-lg leading-relaxed">{event.description}</p>
                     </div>
+
+                    <Separator className="border-dashed" />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
                       <div className="flex items-start gap-3">
@@ -208,14 +211,17 @@ export default function InvitationPage() {
                     </div>
 
                     {event.googleMapsLink && (
-                        <div className="text-center pt-4">
-                          <Button asChild variant="link" className="text-lg">
-                            <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
-                              <MapPin className="ml-2 h-4 w-4" />
-                              عرض الموقع على الخريطة
-                            </a>
-                          </Button>
-                        </div>
+                        <>
+                          <Separator className="border-dashed" />
+                          <div className="text-center">
+                            <Button asChild variant="link" className="text-lg">
+                              <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
+                                <MapPin className="ml-2 h-4 w-4" />
+                                عرض الموقع على الخريطة
+                              </a>
+                            </Button>
+                          </div>
+                        </>
                     )}
                 </motion.div>
             )}
