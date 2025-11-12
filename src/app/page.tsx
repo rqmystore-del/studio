@@ -82,7 +82,8 @@ export default function LoginPage() {
             <div className="mx-auto mb-4">
               <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={128} height={128} />
             </div>
-            <CardTitle className="text-2xl font-headline">تسجيل الدخول</CardTitle>
+            <CardTitle className="text-3xl font-bold font-headline text-primary">منصة الفعاليات</CardTitle>
+            <CardTitle className="text-2xl font-headline mt-4">تسجيل الدخول</CardTitle>
             <CardDescription>
                 أدخل بريدك الإلكتروني وكلمة المرور للوصول للوحة التحكم.
             </CardDescription>
