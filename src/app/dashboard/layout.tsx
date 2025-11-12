@@ -44,7 +44,7 @@ export default function DashboardLayout({
       </main>
        <footer className="bg-primary text-primary-foreground mt-auto py-4 px-4 md:px-6">
         <div className="container mx-auto text-center text-sm">
-          <p>جميع الحقوق محفوظة © 2025 | قسم برمجة النظم | عمادة شؤون الطلاب</p>
+          <p>جميع الحقوق محفوظة © 2025 | قسم تطوير النظم والأعمال الإلكترونية | عمادة شؤون الطلاب</p>
         </div>
       </footer>
     </div>
