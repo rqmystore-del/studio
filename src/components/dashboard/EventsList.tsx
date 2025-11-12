@@ -67,10 +67,9 @@ function AttendeeCounter({ eventId }: { eventId: string }) {
     }, [eventId, firestore]);
 
     return (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted rounded-full px-3 py-1">
-             <span className="text-xs font-light">عدد المؤكد حضورهم للآن:</span>
-             <div className="flex items-center gap-1.5">
-                <Users className="h-4 w-4" />
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1.5" title="عدد الحضور المؤكد">
+                <Users className="h-4 w-4 text-primary" />
                 {count !== null ? (
                     <span className="font-bold tabular-nums">{count}</span>
                 ) : (
@@ -151,7 +150,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                         <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
                         
                         <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-4 text-sm text-muted-foreground mt-4">
-                             <AttendeeCounter eventId={event.id} />
+                            <AttendeeCounter eventId={event.id} />
                             <div className="flex items-center gap-2">
                                 <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
                                 <Calendar className="h-4 w-4 text-primary" />
