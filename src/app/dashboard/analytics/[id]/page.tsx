@@ -33,6 +33,7 @@ import { Terminal } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useFirebase } from "@/firebase";
 import { Rsvp } from "@/lib/types";
+import { Separator } from "@/components/ui/separator";
 
 export default function AnalyticsPage() {
   const params = useParams();
@@ -193,18 +194,18 @@ export default function AnalyticsPage() {
         </Card>
       </div>
       
-      <div className="grid gap-6 md:grid-cols-2">
+      <div>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>قائمة الحضور</CardTitle>
+              <CardTitle>قائمة المدعوين</CardTitle>
               <CardDescription>
-                قائمة بجميع من أكدوا حضورهم للفعالية.
+                قائمة بجميع من ردوا على الدعوة (حضور ومعتذرون).
               </CardDescription>
             </div>
             <Button onClick={handleExport} disabled={!attendees || attendees.length === 0}>
               <FileDown className="ml-2 h-4 w-4" />
-              تصدير CSV
+              تصدير الحضور (CSV)
             </Button>
           </CardHeader>
           <CardContent>
@@ -231,42 +232,24 @@ export default function AnalyticsPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>قائمة المعتذرين</CardTitle>
-            <CardDescription>
-              قائمة بجميع من اعتذروا عن الحضور.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="border rounded-lg">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>الاسم الكامل</TableHead>
-                    <TableHead>البريد الإلكتروني</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {decliners && decliners.length > 0 ? (
-                    decliners.map((decliner) => (
-                      <TableRow key={decliner.id}>
-                        <TableCell className="font-medium">{decliner.name}</TableCell>
-                        <TableCell>{decliner.email}</TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={2} className="h-24 text-center">
-                        لا يوجد معتذرون.
-                      </TableCell>
-                    </TableRow>
+                  {(decliners && decliners.length > 0) && (
+                     <>
+                        <TableRow>
+                            <TableCell colSpan={2} className="p-0">
+                               <div className="flex items-center my-4">
+                                <Separator className="flex-1"/>
+                                 <h3 className="px-4 text-sm font-semibold text-muted-foreground">قائمة المعتذرين</h3>
+                                <Separator className="flex-1"/>
+                               </div>
+                            </TableCell>
+                        </TableRow>
+                        {decliners.map((decliner) => (
+                          <TableRow key={decliner.id}>
+                            <TableCell className="font-medium">{decliner.name}</TableCell>
+                            <TableCell>{decliner.email}</TableCell>
+                          </TableRow>
+                        ))}
+                     </>
                   )}
                 </TableBody>
               </Table>
