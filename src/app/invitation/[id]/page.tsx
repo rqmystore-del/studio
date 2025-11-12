@@ -66,14 +66,13 @@ export default function InvitationPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [submittedStatus, setSubmittedStatus] = useState<"ATTENDING" | "DECLINED">("ATTENDING");
+  const [submittedStatus, setSubmittedStatus] = useState<"ATTENDING" | "DECLINED" | null>(null);
 
   const calendarLinks = event ? getCalendarLinks(event) : null;
 
   const handleSubmit = (status: "ATTENDING" | "DECLINED") => {
     if (!name) {
-      setError("الاسم مطلوب.");
+      setError("الاسم الكامل مطلوب.");
       return;
     }
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
@@ -82,6 +81,7 @@ export default function InvitationPage() {
     }
     setError("");
     setIsSubmitting(true);
+    setSubmittedStatus(status);
     
     if (!firestore) {
         toast({ variant: "destructive", title: "خطأ", description: "لا يمكن الاتصال بقاعدة البيانات." });
@@ -90,26 +90,36 @@ export default function InvitationPage() {
     }
 
     addRsvp(firestore, eventId, { name, email, status });
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    setSubmittedStatus(status);
-    toast({
-        title: "تم تسجيل ردك بنجاح!",
-        description: "شكراً لمشاركتك.",
-    });
+
+    setTimeout(() => {
+        setIsSubmitting(false);
+        toast({
+            title: "تم تسجيل ردك بنجاح!",
+            description: "شكراً لمشاركتك.",
+        });
+    }, 1000)
   };
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen p-4">
-        <Card className="w-full max-w-2xl">
-          <CardHeader><Skeleton className="h-48 w-full" /><Skeleton className="h-8 w-3/4 mt-4" /></CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-5/6" />
-            <Skeleton className="h-10 w-full mt-4" />
+      <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
+        <Card className="w-full max-w-2xl shadow-xl">
+          <CardHeader className="p-0"><Skeleton className="h-56 w-full rounded-t-lg" /></CardHeader>
+          <CardContent className="space-y-6 p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-6">
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-6 w-1/2" />
+            </div>
+            <div className="space-y-4 pt-6">
+                 <Skeleton className="h-8 w-1/2 mx-auto" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex flex-col sm:flex-row gap-2 bg-muted/50 p-4">
+            <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
           </CardFooter>
         </Card>
@@ -119,32 +129,34 @@ export default function InvitationPage() {
 
   if (!event) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-center">
-        <XCircle className="w-16 h-16 text-destructive mb-4" />
-        <h1 className="text-3xl font-bold mb-2">الدعوة غير موجودة</h1>
-        <p className="text-muted-foreground">عذراً، الرابط الذي اتبعته غير صالح أو أن الفعالية قد حُذفت.</p>
-        <Button asChild className="mt-6">
-            <a href="/">العودة للصفحة الرئيسية</a>
-        </Button>
+      <div className="flex flex-col items-center justify-center min-h-screen text-center p-4 bg-muted/40">
+        <Card className="w-full max-w-lg p-8 text-center">
+            <XCircle className="w-16 h-16 text-destructive mb-4 mx-auto" />
+            <h1 className="text-3xl font-bold mb-2">الدعوة غير موجودة</h1>
+            <p className="text-muted-foreground">عذراً، الرابط الذي اتبعته غير صالح أو أن الفعالية قد حُذفت.</p>
+            <Button asChild className="mt-6">
+                <a href="/">العودة للصفحة الرئيسية</a>
+            </Button>
+        </Card>
       </div>
     );
   }
-
-  if (isSubmitted) {
+  
+  if (submittedStatus) {
     return (
-      <div className="flex items-center justify-center min-h-screen p-4">
-        <Card className="w-full max-w-lg text-center">
-          <CardHeader>
+      <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
+        <Card className="w-full max-w-lg text-center p-8 shadow-xl">
+          <CardHeader className="p-0">
             <div className="mx-auto text-primary">
                 <CheckCircle2 className="w-16 h-16" />
             </div>
-            <CardTitle className="text-2xl">شكراً لك!</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl mt-4">شكراً لك!</CardTitle>
+            <CardDescription className="mt-2">
                 تم تسجيل ردك بنجاح
                 {submittedStatus === 'ATTENDING' ? ' كـ "موافق على الحضور".' : ' كـ "معتذر عن الحضور".'}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0 mt-6">
             {submittedStatus === 'ATTENDING' && calendarLinks && (
                 <div className="space-y-4">
                      <p>يسعدنا حضورك! يمكنك إضافة الفعالية إلى تقويمك الآن:</p>
@@ -173,8 +185,9 @@ export default function InvitationPage() {
     )
   }
 
+
   return (
-    <main className="flex items-center justify-center min-h-screen bg-background p-4">
+    <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
       <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
         <div className="relative h-56 w-full text-primary-foreground">
           {event.imageUrl ? (
@@ -229,11 +242,11 @@ export default function InvitationPage() {
           <div className="space-y-4 pt-6">
              <h3 className="font-semibold text-xl text-center">للتأكيد، يرجى إدخال بياناتك</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
+              <div className="space-y-2 text-right">
                 <Label htmlFor="name">الاسم الكامل</Label>
-                <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} />
+                <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 text-right">
                 <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
                 <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
