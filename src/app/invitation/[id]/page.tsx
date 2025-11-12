@@ -113,7 +113,7 @@ export default function InvitationPage() {
     return (
       <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
         <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
-            <div className="p-0 relative h-64 w-full"><Skeleton className="h-full w-full" /></div>
+            <div className="p-0 relative h-80 w-full"><Skeleton className="h-full w-full" /></div>
             <CardContent className="p-8 space-y-6">
                 <Skeleton className="h-8 w-3/4 mb-4" />
                 <Skeleton className="h-20 w-full mb-6" />
@@ -148,7 +148,7 @@ export default function InvitationPage() {
   return (
     <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4 font-body">
       <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden">
-        <div className="relative h-64 w-full text-primary-foreground">
+        <div className="relative h-80 w-full text-primary-foreground">
           {event.imageUrl ? (
             <>
               <Image
