@@ -341,8 +341,7 @@ export default function InvitationPage() {
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3, delay: 0.1 }}
                 >
-                     <div className="text-center mb-4 text-muted-foreground font-semibold">هل ستحضر؟</div>
-                    <CardFooter className="flex flex-col sm:flex-row gap-3 bg-muted/50 p-6 pt-2">
+                    <CardFooter className="flex flex-col sm:flex-row gap-3 bg-muted/50 p-6">
                       <Button
                         className="w-full text-lg transition-transform duration-200 hover:scale-105"
                         size="lg"
@@ -368,5 +367,3 @@ export default function InvitationPage() {
     </main>
   );
 }
-
-    
