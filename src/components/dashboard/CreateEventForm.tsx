@@ -123,7 +123,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                 <FormItem className="text-right">
                   <FormLabel>وصف الفعالية</FormLabel>
                   <FormControl>
-                    <Textarea className="text-right" placeholder="اكتب وصف توضالفعالية " {...field} />
+                    <Textarea className="text-right" placeholder="اكتب وصف توضيحي للفعالية" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
