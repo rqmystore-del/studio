@@ -22,13 +22,13 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-screen w-full flex-col">
-      <header className="sticky top-0 flex h-16 items-center justify-between gap-4 border-b border-primary/20 bg-primary text-primary-foreground px-4 md:px-6 shadow-md z-10">
+      <header className="sticky top-0 flex h-24 items-center justify-between gap-4 border-b border-primary/20 bg-primary text-primary-foreground px-4 md:px-6 shadow-md z-10">
         <Link
           href="/dashboard"
-          className="flex items-center gap-2 text-lg font-semibold md:text-base"
+          className="flex items-center gap-4 text-lg font-semibold md:text-base"
         >
-          <Logo className="h-8 w-8" />
-          <span className="font-headline">
+          <Logo className="h-16 w-16" />
+          <span className="font-headline text-xl">
             لوحة تحكم الفعاليات
           </span>
         </Link>
