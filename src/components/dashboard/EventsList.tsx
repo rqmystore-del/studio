@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -22,15 +23,67 @@ import { useToast } from "@/hooks/use-toast";
 import type { Event } from "@/lib/types";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
-import { BarChart2, Calendar, Copy, ExternalLink, Link as LinkIcon, MapPin, Pencil, Trash2 } from "lucide-react";
+import { BarChart2, Calendar, Copy, ExternalLink, Users, MapPin, Pencil, Trash2, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import Image from 'next/image';
 import { Input } from "../ui/input";
+import { collection, getDocs, query, where } from "firebase/firestore";
 
 type EventsListProps = {
   events: Event[];
   onEdit: (event: Event) => void;
 };
+
+
+function AttendeeCounter({ eventId }: { eventId: string }) {
+    const { firestore } = useFirebase();
+    const [count, setCount] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const { toast } = useToast();
+
+    const fetchAttendeeCount = async () => {
+        if (!firestore) return;
+        setIsLoading(true);
+        try {
+            const inviteesRef = collection(firestore, 'events', eventId, 'invitees');
+            const q = query(inviteesRef, where("status", "==", "ATTENDING"));
+            const querySnapshot = await getDocs(q);
+            setCount(querySnapshot.size);
+        } catch (error) {
+            console.error("Error fetching attendee count:", error);
+            toast({
+                variant: 'destructive',
+                title: 'خطأ',
+                description: 'لم نتمكن من تحديث عدد الحضور.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchAttendeeCount();
+    }, [eventId, firestore]);
+
+    return (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+             <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={fetchAttendeeCount} disabled={isLoading}>
+                       <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent><p>تحديث عدد الحضور</p></TooltipContent>
+            </Tooltip>
+            {count !== null ? (
+                <span>{count}</span>
+            ) : (
+                <span className="w-3 h-3 block animate-pulse bg-muted rounded-full"></span>
+            )}
+            <Users className="h-4 w-4 text-primary" />
+        </div>
+    );
+}
 
 export function EventsList({ events, onEdit }: EventsListProps) {
   const { toast } = useToast();
@@ -94,6 +147,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                         <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
                         
                         <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mt-4">
+                             <AttendeeCounter eventId={event.id} />
                             <div className="flex items-center gap-2">
                                 <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
                                 <Calendar className="h-4 w-4 text-primary" />
