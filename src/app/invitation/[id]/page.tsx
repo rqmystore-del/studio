@@ -241,7 +241,7 @@ export default function InvitationPage() {
                     </div>
                     <div className="space-y-4">
                         <div className="space-y-2 text-right">
-                          <Label htmlFor="name">الاسم الكامل</Label>
+                          <Label htmlFor="name">الاسم</Label>
                           <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} required />
                         </div>
                         <div className="space-y-2 text-right">
@@ -258,7 +258,7 @@ export default function InvitationPage() {
                         disabled={isSubmitting}
                       >
                         {isSubmitting ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : (rsvpStatus === 'ATTENDING' ? <CheckCircle2 className="ml-2 h-5 w-5" /> : <XCircle className="ml-2 h-5 w-5" />)}
-                        {rsvpStatus === 'ATTENDING' ? 'تأكيد الحضور' : 'تأكيد الاعتذار'}
+                        {rsvpStatus === 'ATTENDING' ? 'تأكيد الحضور' : 'تأكيد الاعتذar'}
                       </Button>
                       <Button
                         variant="ghost"
