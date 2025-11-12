@@ -22,7 +22,7 @@ export type EventDocument = {
 };
 
 // Client-side representation of an Event
-export type Event = EventDocument & {
+export type Event = Omit<EventDocument, 'date'> & {
   id: string;
   date: Date; // Convert Firestore Timestamp to JS Date on the client
   rsvps: Rsvp[];

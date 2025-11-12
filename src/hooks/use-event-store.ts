@@ -152,7 +152,7 @@ export const addEvent = (firestore: Firestore, userId: string, eventData: Omit<E
     return addDocumentNonBlocking(eventsCollection, newEvent);
 };
 
-export const updateEvent = (firestore: Firestore, eventId: string, eventData: Partial<Omit<Event, 'id' | 'rsvps'>>) => {
+export const updateEvent = (firestore: Firestore, eventId: string, eventData: Partial<Omit<Event, 'id' | 'rsvps' | 'ownerId'>>) => {
     if (!firestore) throw new Error("Firestore is not initialized");
     const eventDoc = doc(firestore, 'events', eventId);
     
