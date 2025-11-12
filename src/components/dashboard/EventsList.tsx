@@ -67,26 +67,24 @@ function AttendeeCounter({ eventId }: { eventId: string }) {
     }, [eventId, firestore]);
 
     return (
-        <div className="flex items-center gap-2 text-sm">
-            <span className="text-xs font-light text-muted-foreground">عدد المؤكد حضورهم للآن:</span>
-            <div className="flex items-center gap-2 text-muted-foreground bg-muted rounded-full px-3 py-1 shadow-inner">
-                <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full text-muted-foreground hover:bg-background/50" onClick={fetchAttendeeCount} disabled={isLoading}>
-                           <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
-                        </Button>
-                    </TooltipTrigger>
-                    <TooltipContent><p>تحديث عدد الحضور</p></TooltipContent>
-                </Tooltip>
-                <Separator orientation="vertical" className="h-4 bg-muted-foreground/30" />
-                <div className="flex items-center gap-1.5">
-                    <Users className="h-4 w-4" />
-                    {count !== null ? (
-                        <span className="font-bold tabular-nums">{count}</span>
-                    ) : (
-                        <span className="w-3 h-3 block animate-pulse bg-muted-foreground/50 rounded-full"></span>
-                    )}
-                </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted rounded-full px-3 py-1 shadow-inner">
+            <span className="text-xs font-light">عدد المؤكد حضورهم للآن:</span>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full text-muted-foreground hover:bg-background/50" onClick={fetchAttendeeCount} disabled={isLoading}>
+                       <RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent><p>تحديث عدد الحضور</p></TooltipContent>
+            </Tooltip>
+            <Separator orientation="vertical" className="h-4 bg-muted-foreground/30" />
+            <div className="flex items-center gap-1.5">
+                <Users className="h-4 w-4" />
+                {count !== null ? (
+                    <span className="font-bold tabular-nums">{count}</span>
+                ) : (
+                    <span className="w-3 h-3 block animate-pulse bg-muted-foreground/50 rounded-full"></span>
+                )}
             </div>
         </div>
     );
@@ -229,5 +227,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
     </TooltipProvider>
   );
 }
+
+    
 
     
