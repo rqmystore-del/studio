@@ -83,3 +83,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .green-gradient-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(to top, hsl(var(--primary)) 20%, transparent 80%);
+  }
+}

@@ -176,32 +176,36 @@ export default function InvitationPage() {
   return (
     <main className="flex items-center justify-center min-h-screen bg-background p-4">
       <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
-        {event.imageUrl && (
-            <div className="relative w-full h-56">
-                <Image
-                    src={event.imageUrl}
-                    alt={event.name}
-                    layout="fill"
-                    objectFit="cover"
-                    data-ai-hint="event photo"
-                />
-            </div>
-        )}
-        <CardHeader className="text-center pt-6">
-           {!event.imageUrl && (
-             <div className="mx-auto mb-4">
-                <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={128} height={128} />
+        <div className="relative h-56 w-full text-primary-foreground">
+          {event.imageUrl ? (
+            <>
+              <Image
+                src={event.imageUrl}
+                alt={event.name}
+                layout="fill"
+                objectFit="cover"
+                data-ai-hint="event photo"
+                className="z-0"
+              />
+              <div className="absolute inset-0 green-gradient-overlay z-10" />
+            </>
+          ) : (
+            <div className="absolute inset-0 bg-primary z-10" />
+          )}
+          <div className="relative z-20 flex h-full flex-col items-center justify-center text-center p-4">
+             <div className="absolute top-4 right-4 bg-white/80 p-2 rounded-full backdrop-blur-sm">
+               <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={64} height={64} />
              </div>
-           )}
-          <p className="text-lg text-muted-foreground">
-            تتشرف عمادة شؤون الطلاب بجامعة الملك عبدالعزيز بدعوتكم لحضور
-          </p>
-          <CardTitle className="text-4xl font-headline tracking-tight">{event.name}</CardTitle>
-        </CardHeader>
+             <p className="text-lg text-primary-foreground/90">
+                دعوة لحضور فعالية
+             </p>
+             <h1 className="text-4xl font-headline tracking-tight">{event.name}</h1>
+             <p className="text-md text-primary-foreground/90 mt-2">{event.description}</p>
+          </div>
+        </div>
+        
         <CardContent className="pt-6 space-y-6">
-          <p className="text-lg text-center text-foreground/90">{event.description}</p>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center border-t pt-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center border-b pb-6">
             <div className="flex items-center justify-center text-md text-muted-foreground">
               <CalendarIcon className="ml-2 h-5 w-5 text-primary" />
               <span>{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
@@ -212,7 +216,7 @@ export default function InvitationPage() {
             </div>
           </div>
            {event.googleMapsLink && (
-            <div className="text-center pt-4 border-t">
+            <div className="text-center pt-4 border-b pb-6">
               <Button asChild>
                 <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
                   <MapPin className="ml-2 h-4 w-4" />
@@ -222,7 +226,7 @@ export default function InvitationPage() {
             </div>
           )}
           
-          <div className="space-y-4 pt-6 border-t">
+          <div className="space-y-4 pt-6">
              <h3 className="font-semibold text-xl text-center">للتأكيد، يرجى إدخال بياناتك</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
