@@ -22,7 +22,7 @@ export default function DashboardPage() {
   useEffect(() => {
     // If user is not loading and is not logged in, redirect to login page.
     if (!isUserLoading && !user) {
-      router.push('/login');
+      router.push('/');
     }
   }, [isUserLoading, user, router]);
 
