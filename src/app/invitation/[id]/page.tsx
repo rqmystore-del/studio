@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle, User, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { format as formatInTimeZone } from "date-fns-tz";
@@ -25,7 +25,6 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "@/components/Logo";
-import { Separator } from "@/components/ui/separator";
 
 function getCalendarLinks(event: Event) {
     const startTimeGoogle = formatInTimeZone(event.date, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
@@ -149,7 +148,7 @@ export default function InvitationPage() {
   return (
     <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4 font-body">
       <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden">
-        <div className="relative h-80 w-full text-primary-foreground">
+        <div className="relative h-80 w-full text-primary-foreground overflow-hidden">
           {event.imageUrl ? (
             <>
               <Image
@@ -165,14 +164,20 @@ export default function InvitationPage() {
           ) : (
             <div className="absolute inset-0 bg-primary z-10" />
           )}
+           <div 
+             className="absolute inset-0 z-0" 
+             style={{
+               backgroundImage: 'radial-gradient(circle at 50% 30%, hsl(var(--primary)/0.3), transparent 70%)',
+             }}
+           />
           <div className="relative z-20 flex h-full flex-col justify-end p-8 text-center">
              <div className="absolute top-6 right-6 bg-white/90 p-2 rounded-full backdrop-blur-sm shadow-lg">
                <Logo className="h-24 w-24"/>
              </div>
-             <p className="text-lg text-primary-foreground/90 font-light">
+             <p className="text-lg text-primary-foreground/90 font-light" style={{ textShadow: '0 1px 3px hsl(var(--primary)/0.5)'}}>
                 تتشرف عمادة شؤون الطلاب بدعوتكم لحضور
              </p>
-             <h1 className="text-4xl md:text-5xl font-headline tracking-tight font-bold">{event.name}</h1>
+             <h1 className="text-4xl md:text-5xl font-headline tracking-tight font-bold" style={{ textShadow: '0 2px 5px hsl(var(--primary)/0.5)'}}>{event.name}</h1>
           </div>
         </div>
         
@@ -193,18 +198,22 @@ export default function InvitationPage() {
                           <p className="text-muted-foreground text-lg leading-relaxed">{event.description}</p>
                         </div>
     
-                        <Separator className="border-dashed" />
+                        <div className="gradient-separator" />
     
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
-                          <div className="flex items-start gap-3">
-                            <CalendarIcon className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                          <div className="flex items-start gap-4">
+                            <div className="bg-primary/10 text-primary rounded-full p-3">
+                              <CalendarIcon className="h-6 w-6" />
+                            </div>
                             <div>
                               <span className="font-semibold block">التاريخ والوقت</span>
                               <span className="text-muted-foreground">{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
                             </div>
                           </div>
-                          <div className="flex items-start gap-3">
-                            <MapPin className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                          <div className="flex items-start gap-4">
+                            <div className="bg-primary/10 text-primary rounded-full p-3">
+                              <MapPin className="h-6 w-6" />
+                            </div>
                             <div>
                                <span className="font-semibold block">الموقع</span>
                                <span className="text-muted-foreground">{event.location}</span>
@@ -214,7 +223,7 @@ export default function InvitationPage() {
     
                         {event.googleMapsLink && (
                             <>
-                              <Separator className="border-dashed" />
+                              <div className="gradient-separator" />
                               <div className="text-center">
                                 <Button asChild variant="link" className="text-lg">
                                   <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
@@ -248,19 +257,21 @@ export default function InvitationPage() {
                             </p>
                         </div>
                         <div className="space-y-4">
-                            <div className="space-y-2 text-right">
+                            <div className="space-y-2 text-right relative">
                               <Label htmlFor="name">الاسم</Label>
-                              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                              <User className="absolute top-9 right-3 h-5 w-5 text-muted-foreground" />
+                              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required className="pr-10" />
                             </div>
-                            <div className="space-y-2 text-right">
+                            <div className="space-y-2 text-right relative">
                               <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
-                              <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                              <Mail className="absolute top-9 right-3 h-5 w-5 text-muted-foreground" />
+                              <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className="pr-10" />
                             </div>
                         </div>
                         {formError && <p className="text-sm font-medium text-destructive text-center">{formError}</p>}
                         <div className="flex flex-col sm:flex-row gap-2 pt-4">
                            <Button
-                            className="w-full text-lg"
+                            className="w-full text-lg transition-transform duration-200 hover:scale-105"
                             size="lg"
                             onClick={handleSubmit}
                             disabled={isSubmitting}
@@ -301,13 +312,13 @@ export default function InvitationPage() {
                             <div className="mt-8 space-y-4">
                                  <p className="text-md">يمكنك إضافة الفعالية إلى تقويمك الآن لتصلك تذكيرات:</p>
                                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                                    <Button asChild size="lg">
+                                    <Button asChild size="lg" className="transition-transform duration-200 hover:scale-105">
                                         <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
                                             <CalendarIcon className="ml-2"/>
                                             إضافة إلى تقويم Google
                                         </a>
                                     </Button>
-                                    <Button asChild variant="outline" size="lg">
+                                    <Button asChild variant="outline" size="lg" className="transition-transform duration-200 hover:scale-105">
                                          <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
                                             <CalendarIcon className="ml-2"/>
                                             إضافة إلى تقويم Outlook
@@ -328,11 +339,12 @@ export default function InvitationPage() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
                 >
-                    <CardFooter className="flex flex-col sm:flex-row gap-3 bg-muted/50 p-6">
+                     <div className="text-center mb-4 text-muted-foreground font-semibold">هل ستحضر؟</div>
+                    <CardFooter className="flex flex-col sm:flex-row gap-3 bg-muted/50 p-6 pt-2">
                       <Button
-                        className="w-full text-lg"
+                        className="w-full text-lg transition-transform duration-200 hover:scale-105"
                         size="lg"
                         onClick={() => handleRsvpClick("ATTENDING")}
                       >
@@ -341,7 +353,7 @@ export default function InvitationPage() {
                       </Button>
                       <Button
                         variant="outline"
-                        className="w-full text-lg"
+                        className="w-full text-lg transition-transform duration-200 hover:scale-105"
                         size="lg"
                         onClick={() => handleRsvpClick("DECLINED")}
                       >
@@ -356,5 +368,3 @@ export default function InvitationPage() {
     </main>
   );
 }
-
-    

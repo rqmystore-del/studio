@@ -91,4 +91,8 @@
     inset: 0;
     background-image: linear-gradient(to top, hsl(var(--primary) / 0.95) 20%, hsl(var(--primary) / 0.5) 60%, transparent 100%);
   }
+
+  .gradient-separator {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-primary/25 to-transparent;
+  }
 }
