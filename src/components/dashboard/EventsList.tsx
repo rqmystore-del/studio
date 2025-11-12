@@ -106,7 +106,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                     </div>
                     <Separator />
                      <CardFooter className="p-3 bg-muted/50 flex items-center justify-between gap-2">
-                       <div className="flex gap-1 shrink-0">
+                       <div className="flex gap-1 shrink-0 border border-border rounded-md bg-background/50 p-0.5">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!isOwner} aria-label="تعديل">
