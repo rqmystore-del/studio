@@ -147,7 +147,7 @@ export const addEvent = (firestore: Firestore, userId: string, eventData: Omit<E
         date: Timestamp.fromDate(eventData.date),
         ownerId: userId,
         googleMapsLink: eventData.googleMapsLink,
-        imageUrl: eventData.imageUrl,
+        imageUrl: eventData.imageUrl || 'https://d.top4top.io/p_36030qii11.jpg',
     };
     return addDocumentNonBlocking(eventsCollection, newEvent);
 };

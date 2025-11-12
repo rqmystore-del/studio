@@ -77,7 +77,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
             <Card key={event.id} className="group transition-all duration-300 ease-in-out hover:shadow-xl overflow-hidden hover:border-primary/20 flex flex-col md:flex-row">
                 <div className="w-full md:w-1/3 xl:w-1/4 relative">
                     <Image
-                        src={event.imageUrl || `https://picsum.photos/seed/${event.id}/400/300`}
+                        src={event.imageUrl || 'https://d.top4top.io/p_36030qii11.jpg'}
                         alt={event.name}
                         width={400}
                         height={300}
