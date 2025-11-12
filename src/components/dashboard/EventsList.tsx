@@ -68,16 +68,16 @@ function AttendeeCounter({ eventId }: { eventId: string }) {
 
     return (
         <div className="flex gap-2 items-center shrink-0 border border-border rounded-md bg-background/50 p-1 pl-2">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground" title="عدد الحضور المؤكد">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground px-2" title="عدد الحضور المؤكد">
                 <Users className="h-4 w-4 text-primary" />
                 <span className="font-medium text-xs">عدد الحضور المؤكد:</span>
+                 <Separator orientation="vertical" className="h-4 mx-1" />
                 {count !== null ? (
                     <span className="font-bold tabular-nums text-foreground">{count}</span>
                 ) : (
                     <span className="w-3 h-3 block animate-pulse bg-muted-foreground/50 rounded-full"></span>
                 )}
             </div>
-            <Separator orientation="vertical" className="h-4" />
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full text-muted-foreground hover:bg-background/50" onClick={fetchAttendeeCount} disabled={isLoading}>
