@@ -35,6 +35,8 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useFirebase } from "@/firebase";
 import { Rsvp } from "@/lib/types";
 import { Separator } from "@/components/ui/separator";
+import * as XLSX from 'xlsx';
+
 
 export default function AnalyticsPage() {
   const params = useParams();
@@ -70,22 +72,22 @@ export default function AnalyticsPage() {
 
   const handleExport = () => {
     if (!event || !attendees) return;
-    const headers = ["الاسم الكامل", "البريد الإلكتروني"];
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      headers.join(",") +
-      "\n" +
-      attendees
-        .map((e) => `"${e.name}","${e.email}"`)
-        .join("\n");
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `attendees_${event.id}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Prepare data for worksheet
+    const exportData = attendees.map(attendee => ({
+      'الاسم الكامل': attendee.name,
+      'البريد الإلكتروني': attendee.email,
+    }));
+  
+    // Create a new worksheet
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+  
+    // Create a new workbook
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Attendees');
+  
+    // Generate XLSX file and trigger download
+    XLSX.writeFile(workbook, `attendees_${event.id}.xlsx`);
   };
 
   if (isLoading) {
@@ -206,7 +208,7 @@ export default function AnalyticsPage() {
             </div>
             <Button onClick={handleExport} disabled={!attendees || attendees.length === 0}>
               <FileDown className="ml-2 h-4 w-4" />
-              تصدير الحضور (CSV)
+              تصدير إلى Excel
             </Button>
           </CardHeader>
           <CardContent>
@@ -273,3 +275,5 @@ export default function AnalyticsPage() {
     </div>
   );
 }
+
+    
