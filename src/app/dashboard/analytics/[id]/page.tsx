@@ -221,10 +221,10 @@ export default function AnalyticsPage() {
                   {attendees && attendees.length > 0 ? (
                     <>
                       <TableRow>
-                          <TableCell colSpan={2} className="p-0">
+                          <TableCell colSpan={2} className="p-0 bg-green-50 dark:bg-green-900/20">
                              <div className="flex items-center my-4">
                               <Separator className="flex-1"/>
-                               <h3 className="px-4 text-sm font-semibold text-green-600">قائمة المؤكد حضورهم</h3>
+                               <h3 className="px-4 text-sm font-semibold text-green-600 dark:text-green-400">قائمة المؤكد حضورهم</h3>
                               <Separator className="flex-1"/>
                              </div>
                           </TableCell>
