@@ -216,11 +216,8 @@ export default function AnalyticsPage() {
                     <TableHead>الاسم الكامل</TableHead>
                     <TableHead>البريد الإلكتروني</TableHead>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {attendees && attendees.length > 0 ? (
-                    <>
-                      <TableRow>
+                  {attendees && attendees.length > 0 && (
+                     <TableRow>
                           <TableCell colSpan={2} className="p-0 bg-green-50 dark:bg-green-900/20">
                              <div className="flex items-center my-4">
                               <Separator className="flex-1"/>
@@ -229,13 +226,16 @@ export default function AnalyticsPage() {
                              </div>
                           </TableCell>
                       </TableRow>
-                      {attendees.map((attendee) => (
+                  )}
+                </TableHeader>
+                <TableBody>
+                  {attendees && attendees.length > 0 ? (
+                      attendees.map((attendee) => (
                         <TableRow key={attendee.id}>
                           <TableCell className="font-medium">{attendee.name}</TableCell>
                           <TableCell>{attendee.email}</TableCell>
                         </TableRow>
-                      ))}
-                    </>
+                      ))
                   ) : (
                     <TableRow>
                       <TableCell colSpan={2} className="h-24 text-center">
