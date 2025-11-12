@@ -219,12 +219,23 @@ export default function AnalyticsPage() {
                 </TableHeader>
                 <TableBody>
                   {attendees && attendees.length > 0 ? (
-                    attendees.map((attendee) => (
-                      <TableRow key={attendee.id}>
-                        <TableCell className="font-medium">{attendee.name}</TableCell>
-                        <TableCell>{attendee.email}</TableCell>
+                    <>
+                      <TableRow>
+                          <TableCell colSpan={2} className="p-0">
+                             <div className="flex items-center my-4">
+                              <Separator className="flex-1"/>
+                               <h3 className="px-4 text-sm font-semibold text-green-600">قائمة المؤكد حضورهم</h3>
+                              <Separator className="flex-1"/>
+                             </div>
+                          </TableCell>
                       </TableRow>
-                    ))
+                      {attendees.map((attendee) => (
+                        <TableRow key={attendee.id}>
+                          <TableCell className="font-medium">{attendee.name}</TableCell>
+                          <TableCell>{attendee.email}</TableCell>
+                        </TableRow>
+                      ))}
+                    </>
                   ) : (
                     <TableRow>
                       <TableCell colSpan={2} className="h-24 text-center">
