@@ -117,7 +117,20 @@ export default function InvitationPage() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
         >
-          <Logo className="h-48 w-48" />
+          <svg className="w-48 h-48 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round">
+            <motion.path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 1.5, ease: "easeInOut" }}
+            />
+            <motion.polyline
+              points="22,6 12,13 2,6"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 1.5, ease: "easeInOut", delay: 0.5 }}
+            />
+          </svg>
         </motion.div>
         <p className="text-muted-foreground mt-4 animate-pulse">جاري تحميل الدعوة...</p>
       </div>
@@ -164,7 +177,7 @@ export default function InvitationPage() {
                backgroundImage: 'radial-gradient(circle at 50% 30%, hsl(var(--primary)/0.3), transparent 70%)',
              }}
            />
-          <div className="relative z-20 flex h-full flex-col justify-end p-8 text-center">
+          <div className="relative z-20 flex h-full flex-col justify-end p-8">
              <div className="absolute top-6 right-6 bg-white/90 p-2 rounded-full backdrop-blur-sm shadow-lg">
                <Logo className="h-24 w-24"/>
              </div>
@@ -361,5 +374,6 @@ export default function InvitationPage() {
     </main>
   );
 }
+
 
     
