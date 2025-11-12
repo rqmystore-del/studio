@@ -246,7 +246,7 @@ export default function AnalyticsPage() {
                   {(decliners && decliners.length > 0) && (
                      <>
                         <TableRow>
-                            <TableCell colSpan={2} className="p-0">
+                            <TableCell colSpan={2} className="p-0 bg-red-50 dark:bg-red-900/20">
                                <div className="flex items-center my-4">
                                 <Separator className="flex-1"/>
                                  <h3 className="px-4 text-sm font-semibold text-destructive">قائمة المعتذرين</h3>
