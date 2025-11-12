@@ -111,21 +111,15 @@ export default function InvitationPage() {
   
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
-        <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
-            <div className="p-0 relative h-80 w-full"><Skeleton className="h-full w-full" /></div>
-            <CardContent className="p-8 space-y-6">
-                <Skeleton className="h-8 w-3/4 mb-4" />
-                <Skeleton className="h-20 w-full mb-6" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                </div>
-            </CardContent>
-            <CardFooter className="bg-muted/50 p-6 flex justify-center">
-                <Skeleton className="h-12 w-1/2" />
-            </CardFooter>
-        </Card>
+      <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/40">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
+        >
+          <Logo className="h-48 w-48" />
+        </motion.div>
+        <p className="text-muted-foreground mt-4 animate-pulse">جاري تحميل الدعوة...</p>
       </div>
     );
   }
@@ -367,3 +361,5 @@ export default function InvitationPage() {
     </main>
   );
 }
+
+    
