@@ -161,25 +161,23 @@ export default function InvitationPage() {
     );
   }
   
+  const imageUrl = event.imageUrl || 'https://d.top4top.io/p_36030qii11.jpg';
+
   return (
     <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4 font-body">
       <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden">
         <div className="relative h-80 w-full text-primary-foreground overflow-hidden">
-          {event.imageUrl ? (
-            <>
-              <Image
-                src={event.imageUrl}
-                alt={event.name}
-                fill
-                objectFit="cover"
-                data-ai-hint="event photo"
-                className="z-0"
-              />
-              <div className="absolute inset-0 green-gradient-overlay z-10" />
-            </>
-          ) : (
-            <div className="absolute inset-0 bg-primary z-10" />
-          )}
+          <>
+            <Image
+              src={imageUrl}
+              alt={event.name}
+              fill
+              objectFit="cover"
+              data-ai-hint="event photo"
+              className="z-0"
+            />
+            <div className="absolute inset-0 green-gradient-overlay z-10" />
+          </>
            <div 
              className="absolute inset-0 z-0" 
              style={{
@@ -246,6 +244,7 @@ export default function InvitationPage() {
                                     <MapPin className="ml-2 h-4 w-4" />
                                     عرض الموقع على الخريطة
                                   </a>
+
                                 </Button>
                               </div>
                             </>
@@ -383,6 +382,5 @@ export default function InvitationPage() {
     </main>
   );
 }
-
 
     
