@@ -212,10 +212,6 @@ export default function AnalyticsPage() {
             <div className="border rounded-lg">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>الاسم الكامل</TableHead>
-                    <TableHead>البريد الإلكتروني</TableHead>
-                  </TableRow>
                   {attendees && attendees.length > 0 && (
                      <TableRow>
                           <TableCell colSpan={2} className="p-0 bg-green-50 dark:bg-green-900/20">
@@ -227,6 +223,10 @@ export default function AnalyticsPage() {
                           </TableCell>
                       </TableRow>
                   )}
+                  <TableRow>
+                    <TableHead>الاسم الكامل</TableHead>
+                    <TableHead>البريد الإلكتروني</TableHead>
+                  </TableRow>
                 </TableHeader>
                 <TableBody>
                   {attendees && attendees.length > 0 ? (
