@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents an event organized by الجامعة.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Event entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the event."
+        },
+        "date": {
+          "type": "string",
+          "description": "The date and time of the event.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "The location where the event will be held."
+        },
+        "recurrence": {
+          "type": "string",
+          "description": "Recurrence pattern of the event (e.g., weekly, monthly, or null for no recurrence)."
+        },
+        "invitationUrl": {
+          "type": "string",
+          "description": "The unique URL for inviting people to the event."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL for the event's image."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "date",
+        "location",
+        "invitationUrl"
+      ]
+    },
+    "Invitee": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invitee",
+      "type": "object",
+      "description": "Represents an individual invited to an event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invitee entity."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to Event. (Relationship: Event 1:N Invitee)"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the invitee."
+        },
+        "mobile": {
+          "type": "string",
+          "description": "The mobile number of the invitee.",
+          "pattern": "^[0-9]+$"
+        },
+        "rsvpStatus": {
+          "type": "string",
+          "description": "The RSVP status of the invitee (e.g., 'attending', 'declined')."
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "fullName",
+        "rsvpStatus"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores event details. Includes event name, description, date, location, recurrence, and invitation URL.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "Unique identifier for the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}/invitees/{inviteeId}",
+        "definition": {
+          "entityName": "Invitee",
+          "schema": {
+            "$ref": "#/backend/entities/Invitee"
+          },
+          "description": "Stores invitee details for a specific event. Includes denormalized 'eventId' for authorization independence.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "Unique identifier for the event."
+            },
+            {
+              "name": "inviteeId",
+              "description": "Unique identifier for the invitee."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to manage events and invitees for الجامعة events, focusing on simplicity, security, and scalability. The structure leverages path-based ownership for user-specific data and a membership map for collaborative data access. Authorization independence is achieved by denormalizing relevant authorization data, eliminating the need for `get()` calls in security rules, enabling atomic operations, and facilitating secure list operations (QAPs).\n\nThe `events` collection stores event details. Each event has a subcollection `invitees`, ensuring easy management of invitees for a specific event. The `invitees` collection denormalizes the `eventId` to ensure Authorization Independence.\n\nThe structure supports the application's core features, including event creation, management, unique invitation URL generation, RSVP tracking, attendance analytics, and reporting."
+  }
+}

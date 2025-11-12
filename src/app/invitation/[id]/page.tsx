@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle, User, Mail } from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle, User, Phone } from "lucide-react";
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { format as formatInTimeZone } from "date-fns-tz";
@@ -65,7 +65,7 @@ export default function InvitationPage() {
   const { toast } = useToast();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [view, setView] = useState<'details' | 'form' | 'success'>('details');
@@ -93,8 +93,8 @@ export default function InvitationPage() {
       setFormError("الاسم مطلوب.");
       return;
     }
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-        setFormError("الرجاء إدخال بريد إلكتروني صحيح.");
+    if (mobile && !/^[0-9]+$/.test(mobile)) {
+        setFormError("الرجاء إدخال رقم جوال صحيح (أرقام فقط).");
         return;
     }
     setFormError("");
@@ -106,7 +106,7 @@ export default function InvitationPage() {
         return;
     }
 
-    addRsvp(firestore, eventId, { name, email, status: rsvpStatus });
+    addRsvp(firestore, eventId, { name, mobile, status: rsvpStatus });
 
     setTimeout(() => {
         setIsSubmitting(false);
@@ -278,9 +278,18 @@ export default function InvitationPage() {
                               <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required className="pr-10" />
                             </div>
                             <div className="space-y-2 text-right relative">
-                              <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
-                              <Mail className="absolute top-9 right-3 h-5 w-5 text-muted-foreground" />
-                              <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} className="pr-10" />
+                              <Label htmlFor="mobile">رقم الجوال (اختياري)</Label>
+                              <Phone className="absolute top-9 right-3 h-5 w-5 text-muted-foreground" />
+                              <Input 
+                                id="mobile" 
+                                type="tel" 
+                                placeholder="05xxxxxxxx" 
+                                value={mobile} 
+                                onChange={(e) => setMobile(e.target.value.replace(/[^0-9]/g, ''))}
+                                pattern="[0-9]*"
+                                className="pr-10" 
+                                dir="ltr"
+                              />
                             </div>
                         </div>
                         {formError && <p className="text-sm font-medium text-destructive text-center">{formError}</p>}

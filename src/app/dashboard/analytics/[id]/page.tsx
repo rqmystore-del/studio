@@ -76,7 +76,7 @@ export default function AnalyticsPage() {
     // Prepare data for worksheet
     const exportData = attendees.map(attendee => ({
       'الاسم الكامل': attendee.name,
-      'البريد الإلكتروني': attendee.email,
+      'رقم الجوال': attendee.mobile || '-',
     }));
   
     // Create a new worksheet
@@ -228,7 +228,7 @@ export default function AnalyticsPage() {
                   )}
                   <TableRow>
                     <TableHead className="text-right bg-muted/50">الاسم الكامل</TableHead>
-                    <TableHead className="text-right bg-muted/50">البريد الإلكتروني</TableHead>
+                    <TableHead className="text-right bg-muted/50">رقم الجوال</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -236,7 +236,7 @@ export default function AnalyticsPage() {
                       attendees.map((attendee) => (
                         <TableRow key={attendee.id}>
                           <TableCell className="font-medium py-2">{attendee.name}</TableCell>
-                          <TableCell className="py-2">{attendee.email}</TableCell>
+                          <TableCell className="py-2" dir="ltr">{attendee.mobile || '-'}</TableCell>
                         </TableRow>
                       ))
                   ) : (
@@ -260,7 +260,7 @@ export default function AnalyticsPage() {
                         {decliners.map((decliner) => (
                           <TableRow key={decliner.id}>
                             <TableCell className="font-medium py-2">{decliner.name}</TableCell>
-                            <TableCell className="py-2">{decliner.email}</TableCell>
+                            <TableCell className="py-2" dir="ltr">{decliner.mobile || '-'}</TableCell>
                           </TableRow>
                         ))}
                      </>

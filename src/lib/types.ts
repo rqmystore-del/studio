@@ -6,7 +6,7 @@ export type Rsvp = {
   id: string;
   eventId: string;
   name: string;
-  email: string;
+  mobile?: string; // Changed from email
   status: RsvpStatus;
 };
 
