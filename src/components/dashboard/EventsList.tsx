@@ -89,7 +89,24 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                     <div className="p-4 flex-1">
                         <div className="flex justify-between items-start">
                             <CardTitle className="text-xl font-bold text-primary mb-2 text-right w-full">{event.name}</CardTitle>
-                            <div className="flex gap-1 shrink-0">
+                        </div>
+
+                        <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
+                        
+                        <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mt-4">
+                            <div className="flex items-center gap-2">
+                                <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
+                                <Calendar className="h-4 w-4 text-primary" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span>{event.location}</span>
+                                <MapPin className="h-4 w-4 text-primary" />
+                            </div>
+                        </div>
+                    </div>
+                    <Separator />
+                     <CardFooter className="p-3 bg-muted/50 flex items-center justify-between gap-2">
+                       <div className="flex gap-1 shrink-0">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
                                         <Button variant="ghost" size="icon" onClick={() => onEdit(event)} disabled={!isOwner} aria-label="تعديل">
@@ -130,31 +147,12 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
+                                <Button asChild variant="ghost" size="icon" aria-label="عرض الدعوة">
+                                    <Link href={invitationUrl} target="_blank">
+                                        <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                                    </Link>
+                                </Button>
                             </div>
-                        </div>
-
-                        <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
-                        
-                        <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mt-4">
-                            <div className="flex items-center gap-2">
-                                <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
-                                <Calendar className="h-4 w-4 text-primary" />
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span>{event.location}</span>
-                                <MapPin className="h-4 w-4 text-primary" />
-                            </div>
-                        </div>
-                    </div>
-                    <Separator />
-                     <CardFooter className="p-3 bg-muted/50 flex items-center justify-between gap-2">
-                       <div className="flex items-center gap-2">
-                          <Button asChild variant="ghost" size="icon" aria-label="عرض الدعوة">
-                              <Link href={invitationUrl} target="_blank">
-                                  <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                              </Link>
-                          </Button>
-                       </div>
                        <div className="flex-1 flex items-center gap-2" dir="ltr">
                          <Input readOnly defaultValue={invitationUrl} className="h-8 text-sm bg-background"/>
                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyLink(event.id)}>
