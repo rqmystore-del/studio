@@ -238,7 +238,7 @@ export default function AnalyticsPage() {
                             <TableCell colSpan={2} className="p-0">
                                <div className="flex items-center my-4">
                                 <Separator className="flex-1"/>
-                                 <h3 className="px-4 text-sm font-semibold text-muted-foreground">قائمة المعتذرين</h3>
+                                 <h3 className="px-4 text-sm font-semibold text-destructive">قائمة المعتذرين</h3>
                                 <Separator className="flex-1"/>
                                </div>
                             </TableCell>
