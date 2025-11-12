@@ -89,6 +89,6 @@
     content: '';
     position: absolute;
     inset: 0;
-    background-image: linear-gradient(to top, hsl(var(--primary)) 20%, transparent 80%);
+    background-image: linear-gradient(to top, hsl(var(--primary) / 0.95) 20%, hsl(var(--primary) / 0.5) 60%, transparent 100%);
   }
 }

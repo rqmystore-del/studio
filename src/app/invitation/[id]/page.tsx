@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useEvent, addRsvp } from "@/hooks/use-event-store";
 import type { Event } from "@/lib/types";
@@ -22,6 +22,8 @@ import { format as formatInTimeZone } from "date-fns-tz";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { Logo } from "@/components/Logo";
 
 function getCalendarLinks(event: Event) {
     const startTimeGoogle = formatInTimeZone(event.date, "yyyyMMdd'T'HHmmss", { timeZone: 'UTC' }) + 'Z';
@@ -64,64 +66,64 @@ export default function InvitationPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
+  const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedStatus, setSubmittedStatus] = useState<"ATTENDING" | "DECLINED" | null>(null);
+  const [view, setView] = useState<'details' | 'form' | 'success'>('details');
+  const [rsvpStatus, setRsvpStatus] = useState<'ATTENDING' | 'DECLINED' | null>(null);
 
   const calendarLinks = event ? getCalendarLinks(event) : null;
 
-  const handleSubmit = (status: "ATTENDING" | "DECLINED") => {
+  const handleRsvpClick = (status: 'ATTENDING' | 'DECLINED') => {
+    setRsvpStatus(status);
+    setView('form');
+  }
+
+  const handleSubmit = () => {
     if (!name) {
-      setError("الاسم الكامل مطلوب.");
+      setFormError("الاسم الكامل مطلوب.");
       return;
     }
     if (email && !/^\S+@\S+\.\S+$/.test(email)) {
-        setError("الرجاء إدخال بريد إلكتروني صحيح.");
+        setFormError("الرجاء إدخال بريد إلكتروني صحيح.");
         return;
     }
-    setError("");
+    setFormError("");
     setIsSubmitting(true);
-    setSubmittedStatus(status);
     
-    if (!firestore) {
+    if (!firestore || !rsvpStatus) {
         toast({ variant: "destructive", title: "خطأ", description: "لا يمكن الاتصال بقاعدة البيانات." });
         setIsSubmitting(false);
         return;
     }
 
-    addRsvp(firestore, eventId, { name, email, status });
+    addRsvp(firestore, eventId, { name, email, status: rsvpStatus });
 
     setTimeout(() => {
         setIsSubmitting(false);
+        setView('success');
         toast({
             title: "تم تسجيل ردك بنجاح!",
             description: "شكراً لمشاركتك.",
         });
     }, 1000)
   };
-
+  
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
-        <Card className="w-full max-w-2xl shadow-xl">
-          <CardHeader className="p-0"><Skeleton className="h-56 w-full rounded-t-lg" /></CardHeader>
-          <CardContent className="space-y-6 p-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-b pb-6">
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-6 w-1/2" />
-            </div>
-            <div className="space-y-4 pt-6">
-                 <Skeleton className="h-8 w-1/2 mx-auto" />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Skeleton className="h-12 w-full" />
-                    <Skeleton className="h-12 w-full" />
+        <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
+            <div className="p-0 relative h-64 w-full"><Skeleton className="h-full w-full" /></div>
+            <CardContent className="p-8 space-y-6">
+                <Skeleton className="h-8 w-3/4 mb-4" />
+                <Skeleton className="h-20 w-full mb-6" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
                 </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col sm:flex-row gap-2 bg-muted/50 p-4">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-          </CardFooter>
+            </CardContent>
+            <CardFooter className="bg-muted/50 p-6 flex justify-center">
+                <Skeleton className="h-12 w-1/2" />
+            </CardFooter>
         </Card>
       </div>
     );
@@ -130,7 +132,7 @@ export default function InvitationPage() {
   if (!event) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center p-4 bg-muted/40">
-        <Card className="w-full max-w-lg p-8 text-center">
+        <Card className="w-full max-w-lg p-8 text-center shadow-xl">
             <XCircle className="w-16 h-16 text-destructive mb-4 mx-auto" />
             <h1 className="text-3xl font-bold mb-2">الدعوة غير موجودة</h1>
             <p className="text-muted-foreground">عذراً، الرابط الذي اتبعته غير صالح أو أن الفعالية قد حُذفت.</p>
@@ -142,60 +144,16 @@ export default function InvitationPage() {
     );
   }
   
-  if (submittedStatus) {
-    return (
-      <div className="flex items-center justify-center min-h-screen p-4 bg-muted/40">
-        <Card className="w-full max-w-lg text-center p-8 shadow-xl">
-          <CardHeader className="p-0">
-            <div className="mx-auto text-primary">
-                <CheckCircle2 className="w-16 h-16" />
-            </div>
-            <CardTitle className="text-2xl mt-4">شكراً لك!</CardTitle>
-            <CardDescription className="mt-2">
-                تم تسجيل ردك بنجاح
-                {submittedStatus === 'ATTENDING' ? ' كـ "موافق على الحضور".' : ' كـ "معتذر عن الحضور".'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-0 mt-6">
-            {submittedStatus === 'ATTENDING' && calendarLinks && (
-                <div className="space-y-4">
-                     <p>يسعدنا حضورك! يمكنك إضافة الفعالية إلى تقويمك الآن:</p>
-                     <div className="flex flex-col sm:flex-row gap-2 justify-center">
-                        <Button asChild>
-                            <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
-                                <CalendarIcon className="ml-2"/>
-                                إضافة إلى تقويم Google
-                            </a>
-                        </Button>
-                        <Button asChild variant="outline">
-                             <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
-                                <CalendarIcon className="ml-2"/>
-                                إضافة إلى تقويم Outlook
-                            </a>
-                        </Button>
-                     </div>
-                </div>
-            )}
-             {submittedStatus === 'DECLINED' && (
-                <p>نتطلع لرؤيتك في فعالياتنا القادمة.</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
-
-
   return (
-    <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
-      <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
-        <div className="relative h-56 w-full text-primary-foreground">
+    <main className="flex items-center justify-center min-h-screen bg-muted/40 p-4 font-body">
+      <Card className="w-full max-w-2xl shadow-2xl rounded-2xl overflow-hidden">
+        <div className="relative h-64 w-full text-primary-foreground">
           {event.imageUrl ? (
             <>
               <Image
                 src={event.imageUrl}
                 alt={event.name}
-                layout="fill"
+                fill
                 objectFit="cover"
                 data-ai-hint="event photo"
                 className="z-0"
@@ -205,77 +163,186 @@ export default function InvitationPage() {
           ) : (
             <div className="absolute inset-0 bg-primary z-10" />
           )}
-          <div className="relative z-20 flex h-full flex-col items-center justify-center text-center p-4">
-             <div className="absolute top-4 right-4 bg-white/80 p-2 rounded-full backdrop-blur-sm">
-               <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={64} height={64} />
+          <div className="relative z-20 flex h-full flex-col justify-end p-8">
+             <div className="absolute top-6 right-6 bg-white/90 p-2 rounded-full backdrop-blur-sm shadow-lg">
+               <Logo className="h-12 w-12"/>
              </div>
-             <p className="text-lg text-primary-foreground/90">
-                دعوة لحضور فعالية
+             <p className="text-lg text-primary-foreground/90 font-light">
+                تتشرف عمادة شؤون الطلاب بدعوتكم لحضور
              </p>
-             <h1 className="text-4xl font-headline tracking-tight">{event.name}</h1>
-             <p className="text-md text-primary-foreground/90 mt-2">{event.description}</p>
+             <h1 className="text-4xl md:text-5xl font-headline tracking-tight font-bold">{event.name}</h1>
           </div>
         </div>
         
-        <CardContent className="pt-6 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center border-b pb-6">
-            <div className="flex items-center justify-center text-md text-muted-foreground">
-              <CalendarIcon className="ml-2 h-5 w-5 text-primary" />
-              <span>{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
-            </div>
-            <div className="flex items-center justify-center text-md text-muted-foreground">
-              <MapPin className="ml-2 h-5 w-5 text-primary" />
-              <span>{event.location}</span>
-            </div>
-          </div>
-           {event.googleMapsLink && (
-            <div className="text-center pt-4 border-b pb-6">
-              <Button asChild>
-                <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
-                  <MapPin className="ml-2 h-4 w-4" />
-                  عرض الموقع على الخريطة
-                </a>
-              </Button>
-            </div>
-          )}
-          
-          <div className="space-y-4 pt-6">
-             <h3 className="font-semibold text-xl text-center">للتأكيد، يرجى إدخال بياناتك</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2 text-right">
-                <Label htmlFor="name">الاسم الكامل</Label>
-                <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} required />
-              </div>
-              <div className="space-y-2 text-right">
-                <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
-                <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-            </div>
-            {error && <p className="text-sm font-medium text-destructive text-center">{error}</p>}
-          </div>
+        <CardContent className="p-8">
+          <AnimatePresence mode="wait">
+            {view === 'details' && (
+                <motion.div
+                    key="details"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-8"
+                >
+                    <div>
+                      <h2 className="font-semibold text-xl mb-3 text-primary">عن الفعالية</h2>
+                      <p className="text-muted-foreground text-lg leading-relaxed">{event.description}</p>
+                    </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
+                      <div className="flex items-start gap-3">
+                        <CalendarIcon className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                        <div>
+                          <span className="font-semibold block">التاريخ والوقت</span>
+                          <span className="text-muted-foreground">{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <MapPin className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                        <div>
+                           <span className="font-semibold block">الموقع</span>
+                           <span className="text-muted-foreground">{event.location}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {event.googleMapsLink && (
+                        <div className="text-center pt-4">
+                          <Button asChild variant="link" className="text-lg">
+                            <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
+                              <MapPin className="ml-2 h-4 w-4" />
+                              عرض الموقع على الخريطة
+                            </a>
+                          </Button>
+                        </div>
+                    )}
+                </motion.div>
+            )}
+
+            {view === 'form' && (
+                <motion.div
+                    key="form"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-6"
+                >
+                    <div className="text-center">
+                        <h3 className="font-semibold text-2xl">
+                          {rsvpStatus === 'ATTENDING' ? 'تأكيد حضورك' : 'الاعتذار عن الحضور'}
+                        </h3>
+                        <p className="text-muted-foreground mt-1">
+                          {rsvpStatus === 'ATTENDING' 
+                            ? 'خطوة أخيرة لتأكيد تسجيلك في الفعالية.' 
+                            : 'نأسف لعدم تمكنك من الحضور، يرجى تأكيد اعتذارك.'}
+                        </p>
+                    </div>
+                    <div className="space-y-4">
+                        <div className="space-y-2 text-right">
+                          <Label htmlFor="name">الاسم الكامل</Label>
+                          <Input id="name" placeholder="مثال: محمد الأحمدي" value={name} onChange={(e) => setName(e.target.value)} required />
+                        </div>
+                        <div className="space-y-2 text-right">
+                          <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
+                          <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                        </div>
+                    </div>
+                    {formError && <p className="text-sm font-medium text-destructive text-center">{formError}</p>}
+                    <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                       <Button
+                        className="w-full text-lg"
+                        size="lg"
+                        onClick={handleSubmit}
+                        disabled={isSubmitting}
+                      >
+                        {isSubmitting ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : (rsvpStatus === 'ATTENDING' ? <CheckCircle2 className="ml-2 h-5 w-5" /> : <XCircle className="ml-2 h-5 w-5" />)}
+                        {rsvpStatus === 'ATTENDING' ? 'تأكيد الحضور' : 'تأكيد الاعتذار'}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="w-full text-lg"
+                        size="lg"
+                        onClick={() => setView('details')}
+                        disabled={isSubmitting}
+                      >
+                        العودة للتفاصيل
+                      </Button>
+                    </div>
+                </motion.div>
+            )}
+
+            {view === 'success' && (
+                <motion.div
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.4 }}
+                    className="text-center p-8"
+                >
+                    <div className="mx-auto text-primary w-fit p-4 bg-green-100 rounded-full">
+                        <CheckCircle2 className="w-16 h-16" />
+                    </div>
+                    <h2 className="text-3xl font-bold mt-6">شكراً لك!</h2>
+                    <p className="text-muted-foreground text-lg mt-2">
+                        تم تسجيل ردك بنجاح
+                        {rsvpStatus === 'ATTENDING' ? ' كـ "موافق على الحضور".' : ' كـ "معتذر عن الحضور".'}
+                    </p>
+                    {rsvpStatus === 'ATTENDING' && calendarLinks && (
+                        <div className="mt-8 space-y-4">
+                             <p className="text-md">يمكنك إضافة الفعالية إلى تقويمك الآن لتصلك تذكيرات:</p>
+                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                <Button asChild size="lg">
+                                    <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
+                                        <CalendarIcon className="ml-2"/>
+                                        إضافة إلى تقويم Google
+                                    </a>
+                                </Button>
+                                <Button asChild variant="outline" size="lg">
+                                     <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
+                                        <CalendarIcon className="ml-2"/>
+                                        إضافة إلى تقويم Outlook
+                                    </a>
+                                </Button>
+                             </div>
+                        </div>
+                    )}
+                </motion.div>
+            )}
+          </AnimatePresence>
         </CardContent>
-        <CardFooter className="flex flex-col sm:flex-row gap-2 bg-muted/50 p-4">
-          <Button
-            className="w-full text-lg"
-            size="lg"
-            onClick={() => handleSubmit("ATTENDING")}
-            disabled={isSubmitting}
-          >
-            {isSubmitting && submittedStatus === "ATTENDING" ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : <CheckCircle2 className="ml-2 h-5 w-5" />}
-            تأكيد الحضور
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full text-lg"
-            size="lg"
-            onClick={() => handleSubmit("DECLINED")}
-            disabled={isSubmitting}
-          >
-            {isSubmitting && submittedStatus === "DECLINED" ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : <XCircle className="ml-2 h-5 w-5" />}
-            الاعتذار عن الحضور
-          </Button>
-        </CardFooter>
+
+        <AnimatePresence>
+            {view === 'details' && (
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    <CardFooter className="flex flex-col sm:flex-row gap-3 bg-muted/50 p-6">
+                      <Button
+                        className="w-full text-lg"
+                        size="lg"
+                        onClick={() => handleRsvpClick("ATTENDING")}
+                      >
+                        <CheckCircle2 className="ml-2 h-5 w-5" />
+                        سأحضر بالتأكيد
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="w-full text-lg"
+                        size="lg"
+                        onClick={() => handleRsvpClick("DECLINED")}
+                      >
+                        <XCircle className="ml-2 h-5 w-5" />
+                        أعتذر عن الحضور
+                      </Button>
+                    </CardFooter>
+                </motion.div>
+            )}
+        </AnimatePresence>
       </Card>
     </main>
   );
