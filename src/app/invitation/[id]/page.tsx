@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -175,148 +176,150 @@ export default function InvitationPage() {
           </div>
         </div>
         
-        <CardContent className="p-8">
-          <AnimatePresence mode="wait">
-            {view === 'details' && (
-                <motion.div
-                    key="details"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-6"
-                >
-                    <div>
-                      <h2 className="font-semibold text-xl mb-3 text-primary">عن الفعالية</h2>
-                      <p className="text-muted-foreground text-lg leading-relaxed">{event.description}</p>
-                    </div>
-
-                    <Separator className="border-dashed" />
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
-                      <div className="flex items-start gap-3">
-                        <CalendarIcon className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+        <CardContent className="p-6 md:p-8">
+           <div className="border-2 border-dashed border-primary/20 rounded-xl p-6">
+              <AnimatePresence mode="wait">
+                {view === 'details' && (
+                    <motion.div
+                        key="details"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-6"
+                    >
                         <div>
-                          <span className="font-semibold block">التاريخ والوقت</span>
-                          <span className="text-muted-foreground">{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
+                          <h2 className="font-semibold text-xl mb-3 text-primary">عن الفعالية</h2>
+                          <p className="text-muted-foreground text-lg leading-relaxed">{event.description}</p>
                         </div>
-                      </div>
-                      <div className="flex items-start gap-3">
-                        <MapPin className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
-                        <div>
-                           <span className="font-semibold block">الموقع</span>
-                           <span className="text-muted-foreground">{event.location}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {event.googleMapsLink && (
-                        <>
-                          <Separator className="border-dashed" />
-                          <div className="text-center">
-                            <Button asChild variant="link" className="text-lg">
-                              <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
-                                <MapPin className="ml-2 h-4 w-4" />
-                                عرض الموقع على الخريطة
-                              </a>
-                            </Button>
+    
+                        <Separator className="border-dashed" />
+    
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
+                          <div className="flex items-start gap-3">
+                            <CalendarIcon className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                            <div>
+                              <span className="font-semibold block">التاريخ والوقت</span>
+                              <span className="text-muted-foreground">{format(event.date, "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
+                            </div>
                           </div>
-                        </>
-                    )}
-                </motion.div>
-            )}
-
-            {view === 'form' && (
-                <motion.div
-                    key="form"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                    className="space-y-6"
-                >
-                    <div className="text-center">
-                        <h3 className="font-semibold text-2xl">
-                          {rsvpStatus === 'ATTENDING' ? 'تأكيد حضورك' : 'الاعتذار عن الحضور'}
-                        </h3>
-                        <p className="text-muted-foreground mt-1">
-                          {rsvpStatus === 'ATTENDING' 
-                            ? 'خطوة أخيرة لتأكيد تسجيلك في الفعالية.' 
-                            : 'نأسف لعدم تمكنك من الحضور، يرجى تأكيد اعتذارك.'}
+                          <div className="flex items-start gap-3">
+                            <MapPin className="ml-2 h-8 w-8 text-primary shrink-0 mt-1" />
+                            <div>
+                               <span className="font-semibold block">الموقع</span>
+                               <span className="text-muted-foreground">{event.location}</span>
+                            </div>
+                          </div>
+                        </div>
+    
+                        {event.googleMapsLink && (
+                            <>
+                              <Separator className="border-dashed" />
+                              <div className="text-center">
+                                <Button asChild variant="link" className="text-lg">
+                                  <a href={event.googleMapsLink} target="_blank" rel="noopener noreferrer">
+                                    <MapPin className="ml-2 h-4 w-4" />
+                                    عرض الموقع على الخريطة
+                                  </a>
+                                </Button>
+                              </div>
+                            </>
+                        )}
+                    </motion.div>
+                )}
+    
+                {view === 'form' && (
+                    <motion.div
+                        key="form"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                        className="space-y-6"
+                    >
+                        <div className="text-center">
+                            <h3 className="font-semibold text-2xl">
+                              {rsvpStatus === 'ATTENDING' ? 'تأكيد حضورك' : 'الاعتذار عن الحضور'}
+                            </h3>
+                            <p className="text-muted-foreground mt-1">
+                              {rsvpStatus === 'ATTENDING' 
+                                ? 'خطوة أخيرة لتأكيد تسجيلك في الفعالية.' 
+                                : 'نأسف لعدم تمكنك من الحضور، يرجى تأكيد اعتذارك.'}
+                            </p>
+                        </div>
+                        <div className="space-y-4">
+                            <div className="space-y-2 text-right">
+                              <Label htmlFor="name">الاسم</Label>
+                              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
+                            </div>
+                            <div className="space-y-2 text-right">
+                              <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
+                              <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                            </div>
+                        </div>
+                        {formError && <p className="text-sm font-medium text-destructive text-center">{formError}</p>}
+                        <div className="flex flex-col sm:flex-row gap-2 pt-4">
+                           <Button
+                            className="w-full text-lg"
+                            size="lg"
+                            onClick={handleSubmit}
+                            disabled={isSubmitting}
+                          >
+                            {isSubmitting ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : (rsvpStatus === 'ATTENDING' ? <CheckCircle2 className="ml-2 h-5 w-5" /> : <XCircle className="ml-2 h-5 w-5" />)}
+                            {rsvpStatus === 'ATTENDING' ? 'تأكيد الحضور' : 'تأكيد الاعتذار'}
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            className="w-full text-lg"
+                            size="lg"
+                            onClick={() => setView('details')}
+                            disabled={isSubmitting}
+                          >
+                            العودة للتفاصيل
+                          </Button>
+                        </div>
+                    </motion.div>
+                )}
+    
+                {view === 'success' && (
+                    <motion.div
+                        key="success"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.4 }}
+                        className="text-center p-8"
+                    >
+                        <div className="mx-auto text-primary w-fit p-4 bg-green-100 rounded-full">
+                            <CheckCircle2 className="w-16 h-16" />
+                        </div>
+                        <h2 className="text-3xl font-bold mt-6">شكراً لك!</h2>
+                        <p className="text-muted-foreground text-lg mt-2">
+                            تم تسجيل ردك بنجاح
+                            {rsvpStatus === 'ATTENDING' ? ' كـ "موافق على الحضور".' : ' كـ "معتذر عن الحضور".'}
                         </p>
-                    </div>
-                    <div className="space-y-4">
-                        <div className="space-y-2 text-right">
-                          <Label htmlFor="name">الاسم</Label>
-                          <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
-                        </div>
-                        <div className="space-y-2 text-right">
-                          <Label htmlFor="email">البريد الإلكتروني (اختياري)</Label>
-                          <Input id="email" type="email" placeholder="example@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-                        </div>
-                    </div>
-                    {formError && <p className="text-sm font-medium text-destructive text-center">{formError}</p>}
-                    <div className="flex flex-col sm:flex-row gap-2 pt-4">
-                       <Button
-                        className="w-full text-lg"
-                        size="lg"
-                        onClick={handleSubmit}
-                        disabled={isSubmitting}
-                      >
-                        {isSubmitting ? <Loader2 className="ml-2 h-5 w-5 animate-spin" /> : (rsvpStatus === 'ATTENDING' ? <CheckCircle2 className="ml-2 h-5 w-5" /> : <XCircle className="ml-2 h-5 w-5" />)}
-                        {rsvpStatus === 'ATTENDING' ? 'تأكيد الحضور' : 'تأكيد الاعتذار'}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="w-full text-lg"
-                        size="lg"
-                        onClick={() => setView('details')}
-                        disabled={isSubmitting}
-                      >
-                        العودة للتفاصيل
-                      </Button>
-                    </div>
-                </motion.div>
-            )}
-
-            {view === 'success' && (
-                <motion.div
-                    key="success"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.4 }}
-                    className="text-center p-8"
-                >
-                    <div className="mx-auto text-primary w-fit p-4 bg-green-100 rounded-full">
-                        <CheckCircle2 className="w-16 h-16" />
-                    </div>
-                    <h2 className="text-3xl font-bold mt-6">شكراً لك!</h2>
-                    <p className="text-muted-foreground text-lg mt-2">
-                        تم تسجيل ردك بنجاح
-                        {rsvpStatus === 'ATTENDING' ? ' كـ "موافق على الحضور".' : ' كـ "معتذر عن الحضور".'}
-                    </p>
-                    {rsvpStatus === 'ATTENDING' && calendarLinks && (
-                        <div className="mt-8 space-y-4">
-                             <p className="text-md">يمكنك إضافة الفعالية إلى تقويمك الآن لتصلك تذكيرات:</p>
-                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                                <Button asChild size="lg">
-                                    <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
-                                        <CalendarIcon className="ml-2"/>
-                                        إضافة إلى تقويم Google
-                                    </a>
-                                </Button>
-                                <Button asChild variant="outline" size="lg">
-                                     <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
-                                        <CalendarIcon className="ml-2"/>
-                                        إضافة إلى تقويم Outlook
-                                    </a>
-                                </Button>
-                             </div>
-                        </div>
-                    )}
-                </motion.div>
-            )}
-          </AnimatePresence>
+                        {rsvpStatus === 'ATTENDING' && calendarLinks && (
+                            <div className="mt-8 space-y-4">
+                                 <p className="text-md">يمكنك إضافة الفعالية إلى تقويمك الآن لتصلك تذكيرات:</p>
+                                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                    <Button asChild size="lg">
+                                        <a href={calendarLinks.google} target="_blank" rel="noopener noreferrer">
+                                            <CalendarIcon className="ml-2"/>
+                                            إضافة إلى تقويم Google
+                                        </a>
+                                    </Button>
+                                    <Button asChild variant="outline" size="lg">
+                                         <a href={calendarLinks.outlook} target="_blank" rel="noopener noreferrer">
+                                            <CalendarIcon className="ml-2"/>
+                                            إضافة إلى تقويم Outlook
+                                        </a>
+                                    </Button>
+                                 </div>
+                            </div>
+                        )}
+                    </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
         </CardContent>
 
         <AnimatePresence>
@@ -353,3 +356,5 @@ export default function InvitationPage() {
     </main>
   );
 }
+
+    
