@@ -34,6 +34,10 @@
         "invitationUrl": {
           "type": "string",
           "description": "The unique URL for inviting people to the event."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL for the event's image."
         }
       },
       "required": [

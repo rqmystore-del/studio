@@ -18,6 +18,7 @@ export type EventDocument = {
   location: string;
   googleMapsLink?: string;
   ownerId: string; // To know who created the event
+  imageUrl?: string;
 };
 
 // Client-side representation of an Event

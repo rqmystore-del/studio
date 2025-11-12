@@ -141,9 +141,13 @@ export const addEvent = (firestore: Firestore, userId: string, eventData: Omit<E
     if (!firestore) throw new Error("Firestore is not initialized");
     const eventsCollection = collection(firestore, 'events');
     const newEvent: EventDocument = {
-        ...eventData,
+        name: eventData.name,
+        description: eventData.description,
+        location: eventData.location,
         date: Timestamp.fromDate(eventData.date),
         ownerId: userId,
+        googleMapsLink: eventData.googleMapsLink,
+        imageUrl: eventData.imageUrl,
     };
     return addDocumentNonBlocking(eventsCollection, newEvent);
 };

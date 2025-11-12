@@ -103,7 +103,7 @@ export default function InvitationPage() {
     return (
       <div className="flex items-center justify-center min-h-screen p-4">
         <Card className="w-full max-w-2xl">
-          <CardHeader><Skeleton className="h-8 w-3/4" /></CardHeader>
+          <CardHeader><Skeleton className="h-48 w-full" /><Skeleton className="h-8 w-3/4 mt-4" /></CardHeader>
           <CardContent className="space-y-4">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
@@ -175,11 +175,24 @@ export default function InvitationPage() {
 
   return (
     <main className="flex items-center justify-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-2xl shadow-xl">
-        <CardHeader className="text-center border-b pb-6">
-          <div className="mx-auto mb-4">
-            <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={128} height={128} />
-          </div>
+      <Card className="w-full max-w-2xl shadow-xl overflow-hidden">
+        {event.imageUrl && (
+            <div className="relative w-full h-56">
+                <Image
+                    src={event.imageUrl}
+                    alt={event.name}
+                    layout="fill"
+                    objectFit="cover"
+                    data-ai-hint="event photo"
+                />
+            </div>
+        )}
+        <CardHeader className="text-center pt-6">
+           {!event.imageUrl && (
+             <div className="mx-auto mb-4">
+                <Image src="https://h.top4top.io/p_3602zn85t1.png" alt="University Logo" width={128} height={128} />
+             </div>
+           )}
           <p className="text-lg text-muted-foreground">
             تتشرف عمادة شؤون الطلاب بجامعة الملك عبدالعزيز بدعوتكم لحضور
           </p>

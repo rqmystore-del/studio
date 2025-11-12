@@ -36,6 +36,7 @@ const formSchema = z.object({
   date: z.date({ required_error: "تاريخ الفعالية مطلوب." }),
   location: z.string().min(3, { message: "الموقع يجب أن يكون 3 أحرف على الأقل." }),
   googleMapsLink: z.string().url({ message: "الرجاء إدخال رابط صحيح لخرائط جوجل." }).optional().or(z.literal('')),
+  imageUrl: z.string().url({ message: "الرجاء إدخال رابط صورة صحيح." }).optional().or(z.literal('')),
 });
 
 type CreateEventFormProps = {
@@ -55,6 +56,7 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
       description: "",
       location: "",
       googleMapsLink: "",
+      imageUrl: "",
     },
   });
 
@@ -66,9 +68,10 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
         date: new Date(eventToEdit.date),
         location: eventToEdit.location,
         googleMapsLink: eventToEdit.googleMapsLink || "",
+        imageUrl: eventToEdit.imageUrl || "",
       });
     } else {
-      form.reset({ name: "", description: "", location: "", date: undefined, googleMapsLink: "" });
+      form.reset({ name: "", description: "", location: "", date: undefined, googleMapsLink: "", imageUrl: "" });
     }
   }, [eventToEdit, form]);
 
@@ -188,6 +191,19 @@ export function CreateEventForm({ onFormSubmit, onCancel, eventToEdit }: CreateE
                   <FormLabel>رابط الموقع على خرائط جوجل (اختياري)</FormLabel>
                   <FormControl>
                     <Input className="text-right" dir="ltr" placeholder="https://maps.app.goo.gl/..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem className="text-right">
+                  <FormLabel>رابط صورة الفعالية (اختياري)</FormLabel>
+                  <FormControl>
+                    <Input className="text-right" dir="ltr" placeholder="https://example.com/image.png" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
