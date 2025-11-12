@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { useEvent, addRsvp } from "@/hooks/use-event-store";
 import type { Event } from "@/lib/types";
@@ -20,7 +20,6 @@ import { Calendar as CalendarIcon, CheckCircle2, Loader2, MapPin, XCircle, User,
 import { format } from "date-fns";
 import { ar } from "date-fns/locale";
 import { format as formatInTimeZone } from "date-fns-tz";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -71,8 +70,18 @@ export default function InvitationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [view, setView] = useState<'details' | 'form' | 'success'>('details');
   const [rsvpStatus, setRsvpStatus] = useState<'ATTENDING' | 'DECLINED' | null>(null);
+  const [isIntroVisible, setIsIntroVisible] = useState(true);
+
 
   const calendarLinks = event ? getCalendarLinks(event) : null;
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsIntroVisible(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleRsvpClick = (status: 'ATTENDING' | 'DECLINED') => {
     setRsvpStatus(status);
@@ -109,7 +118,7 @@ export default function InvitationPage() {
     }, 1000)
   };
   
-  if (isLoading) {
+  if (isLoading || isIntroVisible) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-muted/40">
         <motion.div
