@@ -67,15 +67,17 @@ function AttendeeCounter({ eventId }: { eventId: string }) {
     }, [eventId, firestore]);
 
     return (
-        <div className="flex gap-1 shrink-0 border border-border rounded-md bg-background/50 p-0.5 items-center px-2">
+        <div className="flex gap-2 items-center shrink-0 border border-border rounded-md bg-background/50 p-1 pl-2">
             <div className="flex items-center gap-2 text-sm text-muted-foreground" title="عدد الحضور المؤكد">
                 <Users className="h-4 w-4 text-primary" />
+                <span className="font-medium text-xs">عدد الحضور المؤكد:</span>
                 {count !== null ? (
-                    <span className="font-bold tabular-nums">{count}</span>
+                    <span className="font-bold tabular-nums text-foreground">{count}</span>
                 ) : (
                     <span className="w-3 h-3 block animate-pulse bg-muted-foreground/50 rounded-full"></span>
                 )}
             </div>
+            <Separator orientation="vertical" className="h-4" />
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full text-muted-foreground hover:bg-background/50" onClick={fetchAttendeeCount} disabled={isLoading}>
@@ -150,7 +152,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                         <p className="text-sm text-muted-foreground mb-4 text-right">{event.description}</p>
                         
                         <div className="flex flex-col sm:flex-row justify-end items-end sm:items-center gap-x-4 gap-y-4 text-sm text-muted-foreground mt-4">
-                            <AttendeeCounter eventId={event.id} />
+                           
                             <div className="flex items-center gap-2">
                                 <span>{format(new Date(event.date), "eeee, d MMMM yyyy, h:mm a", { locale: ar })}</span>
                                 <Calendar className="h-4 w-4 text-primary" />
@@ -162,7 +164,7 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                         </div>
                     </div>
                     <Separator />
-                     <CardFooter className="p-3 bg-muted/50 flex items-center justify-between gap-2">
+                     <CardFooter className="p-3 bg-muted/50 flex flex-wrap items-center justify-between gap-2">
                        <div className="flex gap-1 shrink-0 border border-border rounded-md bg-background/50 p-0.5">
                                 <Tooltip>
                                     <TooltipTrigger asChild>
@@ -210,7 +212,8 @@ export function EventsList({ events, onEdit }: EventsListProps) {
                                     </Link>
                                 </Button>
                             </div>
-                       <div className="flex-1 flex items-center gap-2" dir="ltr">
+                        <AttendeeCounter eventId={event.id} />
+                       <div className="flex-1 flex items-center gap-2 min-w-[200px]" dir="ltr">
                          <Input readOnly defaultValue={invitationUrl} className="h-8 text-sm bg-background"/>
                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleCopyLink(event.id)}>
                             <Copy className="h-4 w-4" />
