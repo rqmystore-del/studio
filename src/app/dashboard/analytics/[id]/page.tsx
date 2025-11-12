@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -215,7 +216,7 @@ export default function AnalyticsPage() {
                   {attendees && attendees.length > 0 && (
                      <TableRow>
                           <TableCell colSpan={2} className="p-0 bg-green-50 dark:bg-green-900/20">
-                             <div className="flex items-center my-4">
+                             <div className="flex items-center my-2">
                               <Separator className="flex-1"/>
                                <h3 className="px-4 text-sm font-semibold text-green-600 dark:text-green-400">قائمة المؤكد حضورهم</h3>
                               <Separator className="flex-1"/>
@@ -232,8 +233,8 @@ export default function AnalyticsPage() {
                   {attendees && attendees.length > 0 ? (
                       attendees.map((attendee) => (
                         <TableRow key={attendee.id}>
-                          <TableCell className="font-medium">{attendee.name}</TableCell>
-                          <TableCell>{attendee.email}</TableCell>
+                          <TableCell className="font-medium py-2">{attendee.name}</TableCell>
+                          <TableCell className="py-2">{attendee.email}</TableCell>
                         </TableRow>
                       ))
                   ) : (
@@ -247,7 +248,7 @@ export default function AnalyticsPage() {
                      <>
                         <TableRow>
                             <TableCell colSpan={2} className="p-0 bg-red-50 dark:bg-red-900/20">
-                               <div className="flex items-center my-4">
+                               <div className="flex items-center my-2">
                                 <Separator className="flex-1"/>
                                  <h3 className="px-4 text-sm font-semibold text-destructive">قائمة المعتذرين</h3>
                                 <Separator className="flex-1"/>
@@ -256,8 +257,8 @@ export default function AnalyticsPage() {
                         </TableRow>
                         {decliners.map((decliner) => (
                           <TableRow key={decliner.id}>
-                            <TableCell className="font-medium">{decliner.name}</TableCell>
-                            <TableCell>{decliner.email}</TableCell>
+                            <TableCell className="font-medium py-2">{decliner.name}</TableCell>
+                            <TableCell className="py-2">{decliner.email}</TableCell>
                           </TableRow>
                         ))}
                      </>
